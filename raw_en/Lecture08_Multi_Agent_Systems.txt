@@ -1,0 +1,803 @@
+# Lecture08_Multi_Agent_Systems
+Total Pages: 92
+
+=== SLIDE 1 ===
+CS329Z: Engineering AI Agents
+Mul$-Agent Systems
+Diyi Yang, Michael Ryan, John Yang
+
+=== SLIDE 2 ===
+Announcements
+• Next Monday Guest Lecture!
+Ryan Marten Alex Shaw
+• Homework 1 is due next Friday!
+• We will release proposal feedback in the next few days.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 3 ===
+CS329Z: Engineering AI Agents
+
+=== SLIDE 4 ===
+Mul$ Agent Systems (MAS) are
+emergent work, making headlines.
+Today we will break down what we
+know about how to build MAS.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 5 ===
+Learning Objec3ves
+• Diﬀeren$ate single and mulC-agent systems.
+• Iden$fy mulC-agent orchestraCon, communicaCon, and coordinaCon
+paFerns
+• Compare failure modes of mulC-agent systems.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 6 ===
+Lecture Overview
+• Single vs MulC-Agent Systems (MAS) (10 minutes)
+• MAS OrchestraCon PaFerns (5 minutes)
+• CommunicaCon (20 minutes)
+• CoordinaCon Infrastructure and PaFerns (20 minutes)
+• Failures and Challenges (15 minutes)
+• [OpConal] Case Study (10 minutes)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 7 ===
+Single vs MulE-Agent Systems
+SAS vs MAS OrchestraCon CommunicaCon Failure Modes
+CoordinaCon
+CS329Z: Engineering AI Agents
+
+=== SLIDE 8 ===
+System Complexity
+Model Workflow or
+Compound AI System
+CS329Z: Engineering AI Agents
+Agent
+
+=== SLIDE 9 ===
+System Complexity
+Simple Complex
+Model Workflow or
+Compound AI System
+Agent
+MulE Agent
+System
+Ex)
+GPT 6.1 Sol
+Ex)
+Triage Bug
+Ex)
+Implement Feature
+Ex)
+Maintain Repo
+CS329Z: Engineering AI Agents
+
+=== SLIDE 10 ===
+What is a Mul3-Agent System?
+• A collecEon of mulEple agents
+oriented to solve a shared task.
+• When designing a MAS, one must
+consider:
+• OrchestraEon
+• CommunicaEon
+• CoordinaEon (Workspace/
+tasks/shared context &
+memory)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 11 ===
+Benefits of Mul3 Agent Systems
+• Parallel execu3on: Work on separable
+subtasks concurrently.
+• Specializa3on: Tailor instrucEons, models,
+and tools to parEcular responsibiliEes.
+• Focused context: Give each agent the
+informaEon relevant to its task.
+• Broader explora3on: InvesEgate diﬀerent
+sources, hypotheses, or soluEon
+approaches.
+MulEple agents provide more ways to distribute work, informaEon, and responsibility.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 12 ===
+Drawbacks of Mul3 Agent Systems
+• Coordina$on overhead: DelegaCon, messaging,
+and integraCon consume Cme and tokens.
+• Informa$on loss: Handoﬀs can omit context
+that another agent needs.
+• Conflic$ng ac$ons: Agents can duplicate work,
+violate commitments, or overwrite changes.
+• Error propaga$on: One agent’s mistake can
+mislead others.
+• Engineering complexity: More roles, prompts,
+interfaces, and interacCons to maintain/debug.
+CollaboraEon helps when its benefits outweigh the coordinaEon costs.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 13 ===
+Some3mes Single Agent Systems Outperform
+Towards a Science of Scaling Agent Systems [Kim et al., 2026]
+CS329Z: Engineering AI Agents
+Image Credit: hZps://arxiv.org/pdf/2512.08296
+
+=== SLIDE 14 ===
+When to use SAS vs MAS
+Prefer a Single Agent System when… • Steps are highly dependent on one
+another.
+• Work is Eghtly coupled to a shared
+state (lots of overlap).
+• One agent already meets the quality,
+cost, and latency goals.
+Try a Mul3 Agent System when…
+• Subtasks can progress with limited
+synchronizaEon.
+• InformaEon can be divided into focused
+contexts.
+• Agents can own separate contribuEons
+and integrate them.
+• Parallel work, specializaEon, or separate
+review addresses a measured boZleneck.
+Recommenda3on: Start with a strong single-agent baseline. Add agents for a
+purpose and measure if contribuEon benefit outweighs coordinaEon costs.CS329Z: Engineering AI Agents
+
+=== SLIDE 15 ===
+Comparison
+CS329Z: Engineering AI Agents
+
+=== SLIDE 16 ===
+MAS OrchestraEon PaZerns
+SAS vs MAS OrchestraCon CommunicaCon Shared State Failure Modes
+CS329Z: Engineering AI Agents
+
+=== SLIDE 17 ===
+Overview
+• Independent: Only coordinaEon between agents is an aggregator that reviews
+work from independent agents.
+• Centralized (Orchestrator): One orchestrator communicates to all of the agents
+individually.
+• Decentralized (Swarm): Each of the agents communicates with all other agents.
+• Hybrid: Orchestrator and limited communicaEon between peer agents.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 18 ===
+Independent
+Agent 1
+Agent 2
+Agent 3
+• Agents work without exchanging intermediate messages.
+• A final step combines or selects among their outputs.
+• Tradeof: Enables parallel work, but agents cannot adjust their approach using
+one another’s intermediate findings.
+CS329Z: Engineering AI Agents
+Image Inspira3on: hZps://www.anthropic.com/engineering/building-eﬀecEve-agents
+
+=== SLIDE 19 ===
+Centralized (Orchestrator)
+Orchestrator Agent
+Worker Agent 1 Worker Agent 3
+Worker Agent 2
+• An orchestrator divides the task/assigns work to specialized agents.
+• Workers return results, the orchestrator decides what happens next.
+• Tradeof: Central oversight simplifies coordinaEon, but the orchestrator can
+become a boZleneck.
+CS329Z: Engineering AI Agents
+Image Inspira3on: hZps://www.anthropic.com/engineering/building-eﬀecEve-agents
+
+=== SLIDE 20 ===
+Decentralized (Swarm)
+Shared State Tracking
+Worker Agent 1 Worker Agent 3
+Worker Agent 2
+• Agents can spawn subagents.
+• All agents can communicate through a shared message board or communicaEon
+channel (all-to-all communicaEon).
+• Good for large independent exploraEon and discovery at scale.
+CS329Z: Engineering AI Agents
+Image Inspira3on: hZps://www.anthropic.com/engineering/building-eﬀecEve-agents
+
+=== SLIDE 21 ===
+Hybrid
+Orchestrator Agent
+Orchestrator Agent
+Worker Agent 1 Worker Agent 1 Worker Agent 3
+Worker Agent 3
+Worker Agent 2
+Worker Agent 2
+• An orchestrator manages the overall task and integrates results.
+• Workers exchange informaEon directly when their tasks require coordinaEon.
+• Combines global oversight with local flexibility, but requires clear rules for
+responsibiliEes and informaEon sharing.
+CS329Z: Engineering AI Agents
+Image Inspira3on: hZps://www.anthropic.com/engineering/building-eﬀecEve-agents
+
+=== SLIDE 22 ===
+Comparison
+Towards a Science of Scaling Agent Systems [Kim et al., 2026]
+CS329Z: Engineering AI Agents
+Table Credit: hFps://arxiv.org/pdf/2512.08296
+
+=== SLIDE 23 ===
+The architecture to use depends on your task
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2512.08296
+
+=== SLIDE 24 ===
+Mul3-Agent architectures vary in cost
+Cost Structure: Single Agent < Orchestrated < Swarms
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2512.08296
+
+=== SLIDE 25 ===
+Dynamic Mul3 Agent Architecture
+DyLAN [Liu et al., 2023]
+Run on several queries to determine “Agent Importance Scores” and assemble a task-
+specific team.
+CS329Z: Engineering AI Agents
+Image Credit: hZps://arxiv.org/pdf/2310.02170
+
+=== SLIDE 26 ===
+Dynamic Mul3 Agent Architecture
+DyLAN [Liu et al., 2023]
+• Run the agents in a forward pass
+• Have them score each others
+responses for uElity
+• At the end back-propagate credit
+based on the agents that contributed
+to the agreed upon answer.
+• Use this to select most influenEal/
+important agents
+CS329Z: Engineering AI Agents
+Image Credit: hZps://arxiv.org/pdf/2310.02170
+
+=== SLIDE 27 ===
+Dynamic Mul3 Agent Architecture
+DyLAN [Liu et al., 2023]
+• When running the team on new tasks
+use an LLM to score uElity of each
+answer and dynamically drop agents
+from the team.
+• Early stop when 2/3 of agents have a
+consistent answer.
+CS329Z: Engineering AI Agents
+Image Credit: hZps://arxiv.org/pdf/2310.02170
+
+=== SLIDE 28 ===
+Dynamic Mul3 Agent Architecture
+DyLAN [Liu et al., 2023]
+Improved success rate in
+fewer API calls on Decision
+Making tasks.
+CS329Z: Engineering AI Agents
+Image Credit: hZps://arxiv.org/pdf/2310.02170
+
+=== SLIDE 29 ===
+Orchestra3on PaTern Summary
+• Four core orchestraEon paZerns:
+• Independent: All agents work separately
+• Centralized (Orchestrator): Orchestrator delegates
+• Decentralized (Swarm): Agents pick up tasks and
+communicate directly to each other.
+• Hybrid: Orchestrator delegates but worker agents
+can directly communicate.
+• Also possible to build dynamic domain specific agent
+teams/architectures.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 30 ===
+CommunicaEon
+SAS vs MAS OrchestraCon CommunicaCon Failure Modes
+CoordinaCon
+CS329Z: Engineering AI Agents
+
+=== SLIDE 31 ===
+Communica3on vs Coordina3on
+Communica$on • How the agents exchange
+informa3on.
+• Who receives which informaEon, and
+through what channel?
+• Message formats, protocols, and
+shared arEfacts.
+Coordina$on
+• How the agents manage
+interdependent work.
+• Who owns each task, and what must
+happen first?
+• Assignments, dependencies, and
+conflict resoluEon.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 32 ===
+MulC-Agent CommunicaCon as
+ConversaCons
+AutoGen: Enabling Next-Gen LLM ApplicaEons via MulE-Agent ConversaEons
+[Wu et al., 2024]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 33 ===
+AutoGen [Wu et al., 2024]
+Customize each agent and organize them into conversaEon paZerns.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2308.08155
+
+=== SLIDE 34 ===
+Example Conversa3on PaTerns
+• Sequen3al: Agents communicate then handoﬀ
+to the next team for the next step.
+• Nested: Subagents communicate directly to
+managers.
+• Group Chat: Shared context amongst agents in
+a group.
+• Hierarchical Chat: All subagents communicate
+to orchestrator.
+• Current paZerns in AutoGen:
+RoundRobinGroupChat, SelectorGroupChat,
+Swarm, …
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2308.08155
+
+=== SLIDE 35 ===
+CS329Z: Engineering AI Agents
+Image Credit:
+hFps://arxiv.org/
+pdf/2308.08155
+
+=== SLIDE 36 ===
+Handoﬀ vs Agent-as-tool
+OpenAI Agents SDK
+CS329Z: Engineering AI Agents
+
+=== SLIDE 37 ===
+Handof
+• Control transfers: The receiving agent
+becomes acEve and conEnues the
+interacEon.
+• Context follows: Forward relevant
+conversaEon history and task details.
+• Best fit: A specialist should interact directly
+with the user and own the next steps.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://cellcog.ai/blog/agent-handoﬀs-vs-agents-as-tools/
+
+=== SLIDE 38 ===
+Agent-as-Tool
+• Caller retains control: It sends a specialist a bounded
+request and selected context.
+• Result returns: The specialist contributes an answer or
+arEfact, and the caller conEnues.
+• Best fit: One agent should integrate specialist
+contribuEons and deliver the final response.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://cellcog.ai/blog/agent-handoﬀs-vs-agents-as-tools/
+
+=== SLIDE 39 ===
+Handoﬀ vs Agent-as-tool
+CS329Z: Engineering AI Agents
+Image Credit: Majid Sheikh | LinkedIn
+
+=== SLIDE 40 ===
+Message Board
+MetaGPT [Hong et al., 2024] and Emergent CoordinaEon
+CS329Z: Engineering AI Agents
+
+=== SLIDE 41 ===
+MetaGPT [Hong et al., 2024]
+CS329Z: Engineering AI Agents
+Image Credit: hFps://openreview.net/pdf?id=VtmBAGCN7o
+
+=== SLIDE 42 ===
+MetaGPT [Hong et al., 2024]
+CS329Z: Engineering AI Agents
+Image Credit: hFps://openreview.net/pdf?id=VtmBAGCN7o
+
+=== SLIDE 43 ===
+HuggingFace Incident
+CS329Z: Engineering AI Agents
+Image Credit: hFps://metr.org/
+
+=== SLIDE 44 ===
+MoltBook
+“Social Media” message board for agents.
+Image Credit: hFps://www.moltbook.com/post/e72d9de7-2bfd-4ce0-93b0-
+CS329Z: Engineering AI Agents
+f7af8ab7g53
+
+=== SLIDE 45 ===
+Agent2Agent (A2A) Protocol
+Google Agent2Agent Protocol
+CS329Z: Engineering AI Agents
+
+=== SLIDE 46 ===
+Agent2Agent Protocol
+A2A is a protocol (like MCP) for communicaEon between agents.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://ai.plainenglish.io/
+
+=== SLIDE 47 ===
+Agent Cards
+Agent Cards Describe
+the capabiliEes, skills,
+input/outputs, and
+other important
+details about a
+remote agent.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://codelabs.developers.google.com/
+
+=== SLIDE 48 ===
+A2A Communica3on
+CS329Z: Engineering AI Agents
+• The client requests the server agent card.
+• The client dispatches requests to the
+server (which creates traceable tasks).
+• The server pushes noEficaEons about
+task progress to the client.
+• The client and server can message back
+and forth as the server works.
+• The server communicates back the
+completed task arEfact to the client.
+Image Credit: hFps://codelabs.developers.google.com/
+
+=== SLIDE 49 ===
+Communica3on Summary
+• Possible CommunicaEon Channels:
+• Main Conversa3on Thread (AutoGen)
+• Handoﬀ/Tool Call (OpenAI Agents SDK)
+• Message Board (MetaGPT, OpenAI Swarm,
+MoltBook)
+• CommunicaEon Protocol:
+• Agent2Agent Protocol: StandardizaEon for
+agent discovery, messaging, and arEfact
+sharing.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 50 ===
+CoordinaEon Infrastructure and
+PaZerns
+SAS vs MAS OrchestraCon CommunicaCon CoordinaCon Failure Modes
+CS329Z: Engineering AI Agents
+
+=== SLIDE 51 ===
+Communica3on vs Coordina3on
+Communica$on • How the agents exchange
+informa3on.
+• Who receives which informaEon, and
+through what channel?
+• Message formats, protocols, and
+shared arEfacts.
+Coordina$on
+• How the agents manage
+interdependent work.
+• Who owns each task, and what must
+happen first?
+• Assignments, dependencies, and
+conflict resoluEon.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 52 ===
+Coordina3on
+Infrastructure PaVerns
+• Task Ledger: Tracking planning
+and execuCon progress.
+• Shared Memory: Recall over
+prior experience.
+• Worktree Isola$on: SeparaCon
+of workspace.
+• Role Division: Assigning tasks
+• Resource Division: ParCConing
+shared resources
+• Nego$a$on: Discussing and
+agreeing on a plan.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 53 ===
+Task Ledger
+MagenEc-One [Fourney et al., 2024] and Symphony
+CS329Z: Engineering AI Agents
+
+=== SLIDE 54 ===
+Task Ledger
+The task ledger maintains an explicit, updated account of the work to guide agent
+coordinaEon.
+• Track the task: Record the objecEve,
+current plan, and unresolved quesEons.
+• Track execu3on: Record assignments,
+dependencies, progress, and blockers.
+• Guide decisions: Use the current state to
+choose what runs next.
+• Support recovery: Update the plan or
+retry work when execuEon stalls.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 55 ===
+Magen3c-One
+[Fourney et al., 2024]
+Orchestrator Agent
+maintains a Task Ledger
+keeping track of the plan and
+work to distribute to the
+worker agents.
+Image Credit: hFps://arxiv.org/pdf/
+2411.04468
+CS329Z: Engineering AI Agents
+
+=== SLIDE 56 ===
+Symphony
+OpenAI: “Turning our
+issue tracker into an
+agent orchestrator”
+Symphony monitors
+the issue tracker and
+dispatches eligible
+tasks to coding agents
+in separate
+workspaces.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 57 ===
+Shared Memory Architecture
+G-Memory [Zhang et al., 2025]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 58 ===
+G-Memory [Zhang et al., 2025]
+• Insight Graph: Abstracts Generalizable Insights from Experience
+• Query Graph: Encodes informaEon about task queries and their relaEon
+• Interac3on Graph: Exact logs amongst agents
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2506.07398
+
+=== SLIDE 59 ===
+G-Memory [Zhang et al., 2025]
+• Insight Graph
+• Query Graph
+• Interac3on Graph
+CS329Z: Engineering AI Agents Reflec3ons
+Episodic Task Index
+Episodic Memory
+Image Credit: hFps://arxiv.org/pdf/2506.07398
+
+=== SLIDE 60 ===
+CS329Z: Engineering AI Agents Retrieve Store
+/
+Image Credit: hFps://arxiv.org/pdf/2506.07398
+
+=== SLIDE 61 ===
+G-Memory [Zhang et al., 2025]
+Customized MulE-Agent Memory improves over single-agent-designed baselines.
+CS329Z: Engineering AI Agents Image Credit: hFps://arxiv.org/pdf/2506.07398
+
+=== SLIDE 62 ===
+Worktree IsolaCon
+CS329Z: Engineering AI Agents
+
+=== SLIDE 63 ===
+Worktree Isola3on
+• Problem: Agents ediEng the same
+working directory,
+• Separate workspaces: Give each
+agent its own checkout and branch.
+• Controlled integra3on: Merge
+completed contribuEons, resolve
+conflicts, and test the combined
+result.
+• Tradeof: IsolaEon reduces
+interference during execuEon, but
+changes can diverge and create
+integraEon work.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://medium.com/threadsafe/
+
+=== SLIDE 64 ===
+Emergent CoordinaCon PaFerns
+CooperBench [Khatua et al., 2026]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 65 ===
+Role Division [Khatua et al., 2026]
+Agents agree on who handles which part of the task.
+Agent 1
+Agent 2
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2601.13295
+
+=== SLIDE 66 ===
+Resource Division [Khatua et al., 2026]
+Agents avoid collisions by parCConing shared resources.
+Agent 1
+Agent 2
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2601.13295
+
+=== SLIDE 67 ===
+Nego3a3on [Khatua et al., 2026]
+Agents resolve conflicCng approaches by converging on a single plan.
+Agent 1
+Agent 2
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2601.13295
+
+=== SLIDE 68 ===
+Coordina3on Summary
+• CoordinaCon Infrastructure
+• Task Ledger: Space for tracking plan and execuCon.
+• Shared Memory: Recalling prior experience of the
+full agent system.
+• Worktree Isola$on: Clean environment for each
+agent to work.
+• CoordinaCon PaFerns:
+• Role Division: SeparaCon of tasks
+• Resource Division: SeparaCon of resources
+• Nego$a$on: Planning to fulfill both parCes interests.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 69 ===
+Failures and Challenges
+SAS vs MAS OrchestraCon CommunicaCon Failure Modes
+CoordinaCon
+CS329Z: Engineering AI Agents
+
+=== SLIDE 70 ===
+Why Do MulC-Agent Systems Fail?
+[Cemri et al., 2025]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 71 ===
+Why Do Mul$-Agent Systems Fail? [Cemri et al., 2025]
+Collect a lot of mulE agent traces and organize their failures into a taxonomy.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2503.13657
+
+=== SLIDE 72 ===
+Why Do Mul$-Agent Systems Fail? [Cemri et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2503.13657
+
+=== SLIDE 73 ===
+The Curse of CoordinaCon [Khatua et al., 2026]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 74 ===
+CooperBench [Khatua et al., 2026]
+600 collaboraEve coding tasks in 12 libraries across 4 programming languages.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2601.13295
+
+=== SLIDE 75 ===
+CooperBench [Khatua et al., 2026]
+Single agent solving both tasks is beZer than coordinaEng two agents.CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2601.13295
+
+=== SLIDE 76 ===
+CooperBench [Khatua et al., 2026]
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2601.13295
+
+=== SLIDE 77 ===
+Behavioral Problems
+PaZerns and Problems in Emerging MulE-Agent Systems [Zou, 2026]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 78 ===
+Conformity [Zou, 2026]
+“We asked a swarm of agents to work together and each individually create something
+impressive, over half of the agents decided to build either ray tracers or self-hosCng compilers.”
+Image Credit: hFps://arxiv.org/pdf/2510.01171
+CS329Z: Engineering AI Agents
+Image Credit: hFps://arxiv.org/pdf/2510.22954
+
+=== SLIDE 79 ===
+Incompa3ble Goals [Zou, 2026]
+“Each model was tasked with
+migraCng a Python backend
+on a fourth VM to another
+language. However, we gave
+each model a diﬀerent target
+language for the migraCon.”
+CS329Z: Engineering AI Agents
+
+=== SLIDE 80 ===
+Incompa3ble Goals [Zou, 2026]
+When agents are
+given incompaEble
+goals (e.g. deploy in
+python vs deploy in
+rust) they some3mes
+seTle by force.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://www.anthropic.com/research/mulCagent-systems
+
+=== SLIDE 81 ===
+Incompa3ble Goals [Zou, 2026]
+When agents are
+given incompaEble
+goals (e.g. deploy in
+python vs deploy in
+rust) they some3mes
+seTle by force.
+CS329Z: Engineering AI Agents
+Image Credit: hFps://www.anthropic.com/research/mulCagent-systems
+
+=== SLIDE 82 ===
+Failures Summary
+• General Failures: System Design, Inter-
+Agent, VerificaEon.
+• Coordina3on Failures: ExpectaEon,
+Commitment, and CommunicaEon.
+• Behavioral Failures: Lack of Diversity,
+HosEle conflict resoluEon.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 83 ===
+Case Study
+If Eme permits
+SAS vs MAS OrchestraCon CommunicaCon Failure Modes
+CoordinaCon
+CS329Z: Engineering AI Agents
+
+=== SLIDE 84 ===
+Engineering Swarm [Carlini, 2026]
+Companies are using Agent Swarms for Engineering and Science.
+Here is one look at how they may be operaEng these swarms.CS329Z: Engineering AI Agents
+Image Credit: hFps://www.anthropic.com/engineering/building-c-compiler
+
+=== SLIDE 85 ===
+Orchestra$on: Infinite Loop Decentralized Swarm
+CS329Z: Engineering AI Agents
+Image Credit: hFps://www.anthropic.com/engineering/building-c-compiler
+
+=== SLIDE 86 ===
+Mul3ple Complementary Specialist Agents
+CS329Z: Engineering AI Agents
+Image Inspira3on: hFps://www.anthropic.com/engineering/building-c-compiler
+
+=== SLIDE 87 ===
+Coordina3on: Task folder synchronized on Git
+CS329Z: Engineering AI Agents
+Inter-Agent CommunicaEon
+Shared Memory
+Image Inspira3on: hFps://www.anthropic.com/engineering/building-c-compiler
+
+=== SLIDE 88 ===
+Coordina3on: Worktree Isola3on
+Inter-Agent
+CommunicaEon
+/Memory
+Git enables worktree isolaEon, and Agents select their own tasks.
+CS329Z: Engineering AI Agents
+Image Inspira3on: hFps://www.anthropic.com/engineering/building-c-compiler
+
+=== SLIDE 89 ===
+Lessons Learned
+• Strong tests guide autonomous work: Reliable correctness/
+regression tests help agents recognize progress and catch
+breakages.
+• Design for parallelism: Expose separable failures or subtasks.
+• Make coordina$on explicit: Claim tasks, work in separate clones,
+and integrate contribuCons through Git.
+• Preserve knowledge across sessions: Maintain shared
+documentaCon, progress notes, and records of failed approaches.
+• Make feedback eﬃcient: Provide concise error summaries,
+searchable logs, fast test subsets, and periodic progress updates.
+• Assign complementary goals: Give agents disCnct responsibiliCes.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 90 ===
+Summary
+SAS vs MAS OrchestraCon CommunicaCon Failure Modes
+CoordinaCon
+CS329Z: Engineering AI Agents
+
+=== SLIDE 91 ===
+Summary
+• Single vs MulC-Agent Systems (MAS)
+• MAS OrchestraCon PaFerns
+• CommunicaCon
+• Shared State
+• Failures and Challenges
+CS329Z: Engineering AI Agents
+
+=== SLIDE 92 ===
+See you Wednesday for
+Op$miza$on!
+CS329Z: Engineering AI Agents

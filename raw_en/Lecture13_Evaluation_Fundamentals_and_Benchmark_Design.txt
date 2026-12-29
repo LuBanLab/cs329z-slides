@@ -1,0 +1,555 @@
+# Lecture13_Evaluation_Fundamentals_and_Benchmark_Design
+Total Pages: 71
+
+=== SLIDE 1 ===
+CS 329Z:Engineering AI Agents
+Evaluation Fundamentals &
+Benchmark Design
+Diyi Yang, Michael Ryan, John Yang
+CS329Z: Engineering AI Agents
+
+=== SLIDE 2 ===
+Roadmap
+Evaluation Fundamentals & Benchmark Design
+● What’s a benchmark? [25 min]
+● Why benchmarks matter [5 min]
+● Agent Benchmarks [25 min]
+● What makes a benchmark good? [15 min]
+● What makes a score trustworthy? [10 min]
+tl;dr: We’ll cover the core tenants of agent benchmark design, showcase these
+tenants through several examples, and discuss what makes for a good benchmark.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 3 ===
+What is a benchmark?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 4 ===
+What is a benchmark?
+Recall everything we’ve discussed so far:
+1. How to build an LM-based agent system
+● Frameworks & Agent Design
+● Memory & Multi-Agent Systems
+2. How to train an LM-based agent system to have stronger agent capabilities
+● Optimization
+● Data for Agentic Systems
+⚠ How do we know that any of these advancements are working?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 5 ===
+What is a benchmark?
+Let’s think back to the many ways we evaluate language models in general.
+Starting from the basics. Recall the LLMs for Builders lecture.
+Modeling Training Objective
+CS329Z: Engineering AI Agents
+
+=== SLIDE 6 ===
+What is a benchmark?
+You can certainly just focus on training until your loss can’t get any lower. But why
+stop there? Can an LM actually do real world, natural language (NL) tasks?
+Many of these tasks have long been studied by linguists. With the emergence of
+early LMs, several were repurposed into benchmarks to evaluate LM performance.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 7 ===
+What is a benchmark?
+For such tasks, we can formulate evaluation generally as response = LM(prompt).
+CS329Z: Engineering AI Agents
+
+=== SLIDE 8 ===
+What is a benchmark?
+For such tasks, we can formulate evaluation generally as response = LM(prompt).
+CS329Z: Engineering AI Agents
+
+=== SLIDE 9 ===
+What is a benchmark?
+For such tasks, we can formulate evaluation generally as response = LM(prompt).
+T5 [Raﬀel et al. 2019]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 10 ===
+What is a benchmark?
+Large task collection bundles of many NL tasks emerged for comprehensive evals.
+[Srivastava et. al 2023]
+[Wang et al. 2019]
+[Hendrycks et. al 2021]
+[Liang et al. 2023]
+[Wang et. al 2019]
+[Rajpurkar et al. 2016]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 11 ===
+What is a benchmark?
+As LMs became more capable, subsequence evaluations pose more diﬃcult tasks.
+● Can LMs do well on tests that humans usually do? (e.g., SAT, AMC 12, AIME,
+GRE, APhO, Bar Examination) ⇒ Examination benchmarks
+● Can LMs respond well to open ended questions? Or hold a conversation well
+over multiple turns? ⇒ Chat benchmarks
+● Can LMs behave safely? Do they refuse queries of malicious intent, or respect
+user-specific constraints? ⇒ Safety benchmarks
+● Can LMs accomplish a task by interacting with a digital/real environment
+across many turns? ⇒ Agent benchmarks
+CS329Z: Engineering AI Agents
+
+=== SLIDE 12 ===
+Let’s briefly review a bunch of popular, non-agentic LM
+benchmarks. But for this class, we’re generally focused on
+evaluations for LM agents.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 13 ===
+Exam Benchmarks
+CS329Z: Engineering AI Agents
+
+=== SLIDE 14 ===
+Massive Multitask Language Understanding (MMLU)
+[Hendrycks 2020] Multiple Choice, Knowledge questions covering 57 domains.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 15 ===
+MMLU-Pro
+[Wang 2024] 4 ⇒ 10 options, noise questions ended up getting removed.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 16 ===
+Graduate-Level Google-Proof Q&A (GPQA)
+[Rein 2023] An even harder exam written by PhD students.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 17 ===
+Humanity’s Last Exam
+[Phan 2025] And then an even harder one, both multiple choice and short answer
+CS329Z: Engineering AI Agents
+
+=== SLIDE 18 ===
+Chat Benchmarks
+CS329Z: Engineering AI Agents
+
+=== SLIDE 19 ===
+AlpacaEval
+[Leaderboard] Chat based evaluations use win rate or Elo as the main metric
+CS329Z: Engineering AI Agents
+
+=== SLIDE 20 ===
+ChatbotArena
+[Chiang 2024] Extends AlpacaEval setup to live, in-the-wild prompts.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 21 ===
+Safety Benchmarks
+CS329Z: Engineering AI Agents
+
+=== SLIDE 22 ===
+HarmBench
+[Mazeika 2024] How often can red-teaming attacks elicit harmful responses?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 23 ===
+AIR-Bench
+[Zeng 2024] 5694 prompts across 314 risk categories that LMs should refuse.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 24 ===
+What is a benchmark?
+Summary
+● We use benchmarks to measure if we’ve improved the behavior and/or
+capabilities of an LM-based system.
+● Benchmarks generally consist of a set of prompts (e.g., questions, instructions,
+requests) along with a metric for reporting performance.
+● Otherwise, benchmarks come in all shapes and sizes! Diﬀerent types of tasks,
+expected model responses, and ways to grade them.
+● The remainder of this lecture + the next lecture will focus exclusively on details
+surrounding benchmarks for LM agents.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 25 ===
+Why benchmarks matter
+CS329Z: Engineering AI Agents
+
+=== SLIDE 26 ===
+Why are benchmarks important?
+The concept of a benchmark is not unique to Natural Language Processing or AI.
+ML for Science
+Recommender Systems
+Computer Vision
+CS329Z: Engineering AI Agents
+Robotics
+
+=== SLIDE 27 ===
+Why are benchmarks important?
+Benchmarks are an important artifact for several reasons:
+1. 2. 3. Measurement: They enable practitioners to develop their models, prompts,
+scaﬀolds against empirical experiments.
+Direction: They unite a field around shared problems and reflect what it has
+collectively decided to work on.
+Communication: They give researchers a common language, so “+5 on X”
+means the same thing to everyone and results are comparable across papers.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 28 ===
+The Dark Side of Benchmarks
+Goodhart’s Law: "Any observed statistical regularity will tend to collapse once
+pressure is placed upon it for control purposes."
+When a measure becomes a target, it ceases to be a good measure.
+“Grade essays by length
+and you’ll get long
+essays, not necessarily
+good ones.”
+CS329Z: Engineering AI Agents
+
+=== SLIDE 29 ===
+Agent Benchmarks:
+Task Definition + Evaluation Protocol
+CS329Z: Engineering AI Agents
+
+=== SLIDE 30 ===
+Agent Benchmarks
+How do we generally define an agent benchmark?
+An agent benchmark asks a system to accomplish a task by acting in an
+environment over many steps, then grades what it accomplished.
+How do they diﬀer from exam, chat, safety, other benchmarks?
+● Input: Not a prompt, but a task + environment to act in
+● Interaction: Not one response, but many turns of action ⇔ observation
+● Output: Not text, but a trajectory + changed environment
+CS329Z: Engineering AI Agents
+
+=== SLIDE 31 ===
+Agent Benchmarks
+CS329Z: Engineering AI Agents
+
+=== SLIDE 32 ===
+Agent benchmarks can be modeled as 2 major components:
+1. 2. Task formulation: Define the task you want to be solved
+Evaluation protocol: Agent-specific parameters for how an
+LM agent system should be run on the task.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 33 ===
+Agent Benchmarks
+Benchmarks can be thought of as a task formulation + evaluation protocol
+CS329Z: Engineering AI Agents
+
+=== SLIDE 34 ===
+Task Formulation
+Problem Statement: What are you asking your agent to do? What is the deliverable
+the agent is expected to produce?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 35 ===
+Task Formulation
+Environment: Where is your agent going to carry out this task? What initial assets
+are available to the agent to complete this task?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 36 ===
+Task Formulation
+Verification: How is the agent’s output scored?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 37 ===
+Evaluation Protocol
+Agent-specific parameters that aren’t tied to the benchmark.
+● How many attempts / rollouts / runs per task?
+● How does a rollout terminate? A maximum number of turns / wall clock time /
+compute budget? By the agent’s own accord?
+● What are the LM configurations (e.g., reasoning eﬀort, temperature)
+● Is the harness fixed? Or is it bring-your-own? What tools are allowed? Is
+internet allowed?
+● How are runs aggregated? What dimensions (cost, turns, tokens) are reported?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 38 ===
+Case Studies: Let’s apply this framework to agent benchmarks
+spanning across coding, web, and user interaction domains.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 39 ===
+TextWorld
+[Côté 2018] A sandbox that procedurally generates text-adventure games; agents
+read room descriptions and type commands to complete quests.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 40 ===
+ALFWorld
+[Shridhar 2020] Household tasks (“put a clean mug in the coﬀee machine”) played
+as text games that mirror a 3D simulator.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 41 ===
+WebShop
+[Yao 2022] Buy a product matching a user’s instruction on a simulated e-commerce
+site; graded by how well the purchased item matches.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 42 ===
+SWE-bench
+[Jimenez 2023] Resolve real GitHub issues in popular Python repos; graded by
+running the repo’s own unit tests.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 43 ===
+WebArena
+[Zhou 2023] Complete everyday web tasks on self-hosted copies of real sites
+(shopping, forums, GitLab, maps); graded on the outcome.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 44 ===
+Tau-bench
+[Yao 2024] Customer-service agents follow domain policies while talking to an
+LLM-simulated user; graded on the final database state.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 45 ===
+Terminal-bench
+[Merrill 2026] 89 hard tasks from real workflows, done entirely in a terminal, each
+with its own Docker environment and tests.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 46 ===
+OSWorld
+[Xie 2024] Complete real desktop tasks across apps in a full operating system,
+working from screenshots; graded by checking the final system state.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 47 ===
+CodeClash
+[Yang 2025] Agents improve their codebases across multi-round tournaments, then
+compete head-to-head in code arenas; given goals, not instructions.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 48 ===
+BrowseComp
+[Wei 2025] Find obscure facts that take persistent, creative web browsing to track
+down but are easy to verify once found.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 49 ===
+VendingBench
+[Backlund 2025] Run a simulated vending-machine business over many days
+(inventory, pricing, suppliers); scored by final net worth.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 50 ===
+AIRS-bench
+[Lupidi 2026] 20 ML research tasks drawn from state-of-the-art papers; agents go
+from idea to experiments w/o baseline code and are scored against human SOTA.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 51 ===
+What makes a benchmark “good”?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 52 ===
+“Good” Benchmarks
+A “good” benchmark encompasses a number of qualities. We put forth several, but
+there are certainly other properties worth consideration!
+● Challenging
+● Natural
+● Discriminative
+● Easy to Run
+● Easy to Verify
+● Interpretable
+● Durable
+(a) There is a natural
+tension between
+these properties
+(b) Benchmarks are
+“living” software.
+These properties
+evolve with the
+models.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 53 ===
+“Good” Benchmarks
+A “good” benchmark encompasses a number of qualities. We put forth several, but
+there are certainly other properties worth consideration!
+● Challenging
+(a) There is a natural
+A general way to think about “good”: Benchmarks are a vehicle for
+● Natural
+tension between
+communicating to others what your model is [not] capable of.
+● Discriminative
+these properties
+You want your benchmarks to be as easy as possible for others to run.
+● Easy to Run
+(b) Benchmarks are
+● Easy to Verify
+● Interpretable
+● Durable
+“living” software.
+These properties
+evolve with the
+models.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 54 ===
+Challenging
+Tasks should be suﬃciently diﬃcult to point out behavioral or capability gaps.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 55 ===
+Natural
+Or, realistic. Tasks reflect what people want, not diﬃcult for the sake of diﬃculty.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 56 ===
+Discriminative
+A benchmark that distinguishes between LMs surfaces fine-grained discrepancies
+CS329Z: Engineering AI Agents
+
+=== SLIDE 57 ===
+Easy to Run
+Make your benchmark runnable with as few commands (1 ideally) as possible. Avoid
+a set up that requires too many steps for others to reproduce.
+● Have 1 script that sets up everything
+● Make system requirements explicit
+● Expose configurations easily (set via the
+CLI, not by having to change code)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 58 ===
+Easy to Verify
+A diﬃcult, natural task: “Write a really good TV show”. Easy-to-verify means a task’s
+verification should be (a) smoothly runnable, and (b) is a useful metric.
+LM-as-a-Judge Live Evaluation Heuristics
+Have an LM score the script
+against a rubric.
+Release it; measure ratings,
+viewership, retention.
+Use a proxy: wins an award,
+critic scores.
+● Favors length, own style
+● Gameable
+● Varies by prompt, judge
+● Confound by marketing
+● 1 sample per release
+● Months per data point
+● Subjective, small juries
+● Sparse winners
+● Lagging results
+CS329Z: Engineering AI Agents
+
+=== SLIDE 59 ===
+Interpretable
+Easy to understand how the model acted on the task. Trajectories can be analyzed.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 60 ===
+Durable
+Resists contamination and gaming. The score is meaningful with respect to the
+capability that it attempts to measure. Ensure task can’t be reward hacked.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 61 ===
+Benchmarks Lifecycle
+Propose ⇒ Adapt ⇒ Saturate ⇒ Replace
+● Exams: MMLU ⇒ MMLU-Pro ⇒ GPQA ⇒ HLE
+● Math: GSM8K ⇒ MATH ⇒ AIME ⇒ FrontierMath
+● Chat: MT-Bench ⇒ AlpacaEval (length-controlled) ⇒ Arena-Hard
+● Coding: SWE-bench Verified ⇒ Multilingual ⇒ Pro ⇒ DeepSWE
+● CUA / Web: WebShop ⇒ WebArena ⇒ OSWorld ⇒ BrowseComp
+● Terminal: Terminal-Bench 1.0 ⇒ 2.1 ⇒ 4.0
+● Tool Use / Customer Service: ToolEmu ⇒ τ-bench ⇒ τ²-bench
+CS329Z: Engineering AI Agents
+
+=== SLIDE 62 ===
+“Good” Benchmarks Checklist
+❏ Challenging: Is there headroom for the model to improve?
+❏ Natural: Are the tasks something that reflects real work?
+❏ Discriminative: Does it separate the systems you care about?
+❏ Easy to Run: Can a classmate run it in an afternoon?
+❏ Easy to Verify: Can tasks be verified automatically and correctly?
+❏ Interpretable: When an agent fails, can you tell why?
+❏ Durable: Is it resistant to shortcuts and contaminations?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 63 ===
+What makes a score trustworthy?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 64 ===
+What makes a score trustworthy?
+Good benchmarks provides guidelines for eﬀective task formulations.
+Score trustworthiness is about best practices to respect the evaluation protocol.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 65 ===
+Fair
+Follow the protocol to ensure numbers across a leaderboard are comparable.
+Match the benchmark’s
+● Scaﬀold + Tools
+● Turn / Time / Cost Budgets
+● Model settings
+● Attempts per task
+● Internet + Resource access
+If you deviate, be clear how and why!
+CS329Z: Engineering AI Agents
+
+=== SLIDE 66 ===
+Reproducible
+Make all model, system details explicit so that others can get the same number.
+Match the benchmark’s
+● Scaﬀold + Tools
+● Turn / Time / Cost Budgets
+● Model settings
+● Attempts per task
+● Internet + Resource access
+If you deviate, be clear how and why!
+CS329Z: Engineering AI Agents
+
+=== SLIDE 67 ===
+Transparent
+Report more than the numbers: runs, error bars, costs, settings
+Interpretation: At face value, 70% > 67%, but with more information: the 3% gap sits
+inside the error bars, and higher scores cost 3x more per task.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 68 ===
+Honest
+Use the test set to measure performance, never to tune or optimize for it.
+Don’t tune on test Don’t cherry-pick runs Ship the system you
+report
+In the 2015, ImageNet
+competition, a team was
+disqualified for submitting
+to the test set too many
+times.
+Reporting pass@1, when 10
+passes were actually run
+selects the “luckiest” run as
+the results.
+Report the numbers for the
+system you open source.
+Don’t optimize for the
+leaderboard with one
+variant and release another.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 69 ===
+Trustworthy Score Checklist
+❏ Fair: Did you use the benchmark’s harness, budget, and settings? If not, did
+you say how you deviated?
+❏ Reproducible: Are the model snapshot, harness, dataset, and image versions
+pinned and recorded?
+❏ Transparent: Did you report runs, error bars, cost, and any excluded tasks?
+❏ Honest: Did you avoid tuning on the test set or picking your best run? Is the
+evaluated system the one you’re releasing?
+CS329Z: Engineering AI Agents
+
+=== SLIDE 70 ===
+Summary
+CS329Z: Engineering AI Agents
+
+=== SLIDE 71 ===
+Summary
+● To improve LM-based agent systems, we must know how to measure their
+behavior and performance. Benchmarks are the main vehicle for doing this.
+● Benchmarks can be conceptually decomposed into 3 key components: a
+problem statement, an environment, and a metric.
+● A protocol defines the hyperparameters for running an LM-based agent on a
+benchmark. They ensure fair comparison between all systems.
+● There is no one-evaluation-to-rule-them-all. Our ability to speak on how
+capable a model is in broad strokes relies on tracking many benchmarks.
+CS329Z: Engineering AI Agents

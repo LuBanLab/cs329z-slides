@@ -1,0 +1,751 @@
+# Lecture07_Agent_Memory_Architectures
+Total Pages: 103
+
+=== SLIDE 1 ===
+CS329Z: Engineering AI Agents
+Agent Memory Architectures
+Diyi Yang, Michael Ryan, John Yang
+
+=== SLIDE 2 ===
+Announcements
+• Laude Ins+tute provided everyone with $200 more Amazon credits
+through partnership with AWS!
+• Details on obtaining this will be sent out soon.
+• HW1 due on October 30th (2 weeks and 2 days!)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 3 ===
+…
+CS329Z: Engineering AI Agents
+Image Credit: https://andonlabs.com/blog/ai-bosses-2
+
+=== SLIDE 4 ===
+“Check this inbox too and suggest what you would
+archive or delete, don’t acDon unDl I tell you to.”
+CS329Z: Engineering AI Agents Image Credit: https://x.com/summeryue0/status/2025774069124399363
+
+=== SLIDE 5 ===
+Memory is essenDal for long-
+running, mulD-session agents.
+Today we will introduce types of
+agent memory and a few concrete
+agent memory architectures.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 6 ===
+Learning Objec3ves
+• Recognize the importance of memory in mul+-session/user-facing
+agent systems.
+• Diﬀeren<ate architectures for agent memory based on their design
+paMerns.
+• Iden<fy ongoing challenges with agent memory.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 7 ===
+Lecture Overview
+• Mo+va+ng Agent Memory (5 minutes)
+• Review: Types of Agent Memory (10 minutes)
+• Agent Memory Architectures (35 minutes)
+• Evalua+ng Agent Memory (15 minutes)
+• Challenges and Open Problems (10 minutes)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 8 ===
+MoDvaDng Agent Memory
+Mo+va+on Memory Types Architectures Evalua+on Challenges
+CS329Z: Engineering AI Agents
+
+=== SLIDE 9 ===
+Problems without memory
+• Loss of procedure: Every +me you
+need to teach the agent the task again.
+• Loss of knowledge: Important facts,
+rules, and preferences can be lost
+between sessions.
+• Loss of progress: As sessions grow
+longer the agent can forget what it did,
+earlier goals, earlier instruc+ons, etc.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 10 ===
+Benefits of Agent Memory
+• Personaliza<on: Agents can learn your
+personal preferences.
+• Learning from Experience: Agents can
+learn skills in one session and apply
+them later.
+• Statefulness: You can con+nue where
+you leX oﬀ in new conversa+ons (e.g.
+“Open up the proposal we were
+working on again”)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 11 ===
+Personaliza3on: Example [Jiang et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.14225v2#page=2
+
+=== SLIDE 12 ===
+Learning from experience: Example [Wang et al., 2024]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2409.07429
+
+=== SLIDE 13 ===
+Statefulness: Example [Du et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2505.20231v2#page=1
+
+=== SLIDE 14 ===
+Types of Agent Memory
+Mo+va+on Memory Types Architectures Evalua+on Challenges
+CS329Z: Engineering AI Agents
+
+=== SLIDE 15 ===
+Cogni+ve Architectures for
+Language Agents (CoALA)
+[Sumers et al., 2024]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 16 ===
+CoALA [Sumers et al., 2024]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2309.02427
+
+=== SLIDE 17 ===
+Working Memory
+• Typically the Context Window.
+• What the agent currently sees
+and is reasoning over
+• Includes observa+ons, goals, user
+input, and internal reasoning.
+CS329Z: Engineering AI Agents
+Image Credit: https://www.anthropic.com/engineering/building-eﬀective-agents
+
+=== SLIDE 18 ===
+Episodic Memory
+• Sequences of the agents past
+behaviors (trajectories)
+• In chatbots this is a store of all the
+prior conversa+ons.
+• Typically the raw logs of what
+occurred.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2304.03442
+
+=== SLIDE 19 ===
+Seman3c Memory
+• Stores facts about the world.
+• Details about the user,
+preferences, general knowledge,
+etc. all fall under seman+c
+memory.
+• This is what people typically think
+of for chatbot memory.
+CS329Z: Engineering AI Agents
+Image Credit: https://openai.com/index/memory-and-
+new-controls-for-chatgpt/
+
+=== SLIDE 20 ===
+Procedural Memory
+• The set of rules that can be
+applied to the working memory to
+determine the agents behavior.
+• Essen+ally the skills of the agent.
+• The knowledge of HOW to
+complete tasks.
+CS329Z: Engineering AI Agents Image Credit: https://platform.claude.com/cookbook/skills-
+notebooks-01-skills-introduction
+
+=== SLIDE 21 ===
+Parametric vs Context Memory
+Parametric Context
+• Built into the model weights
+• Seman<c: Pre-trained knowledge
+• Procedural: Instruc+on following
+• Episodic: Not Applicable
+• Can be fine-tuned to add more
+knowledge or skills.
+• Added to the model context
+• Seman<c: Retrieved Facts
+• Procedural: Retrieved Skills
+• Episodic: Retrieved conversa+ons
+• Managed by the context manager
+to pull the appropriate memories.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 22 ===
+Recap
+CS329Z: Engineering AI Agents
+Table Credit: CS329Z Lecture 1
+
+=== SLIDE 23 ===
+Agent Memory Architectures
+Mo+va+on Memory Types Architectures Evalua+on Challenges
+CS329Z: Engineering AI Agents
+
+=== SLIDE 24 ===
+Key Ques3ons: What, When, and How?
+• What will get stored to/retrieved from memory?
+• Facts (specific and general), Procedures, Conversa+on Progression, …
+• When will we trigger the memory storage/retrieval?
+• Agent tools (on-demand), background workers, event-driven, …
+• How will we store memories/retrieve from memory?
+• Filesystem, databases (retrieval), knowledge graphs, …
+CS329Z: Engineering AI Agents
+
+=== SLIDE 25 ===
+How: Three Systems for Memory
+• Underlying memory we need some way to get/store informa+on to
+your disk.
+• Three most common approaches are: Filesystem, Database, and
+Knowledge Graphs.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 26 ===
+Memory Systems: Filesystem
+• Every memory is a file.
+• Can let the agent
+manage it’s memories.
+• Adds hierarchy by
+default.
+• Grep, ls, and other
+bash commands are
+the memory tools.
+CS329Z: Engineering AI Agents
+Image Credit: https://www.langchain.com/blog/
+how-we-built-agent-builders-memory-system
+
+=== SLIDE 27 ===
+Memory System: Database
+• Can build a vector database and
+retrieve memories from it.
+• Also common to use an SQLite
+database if you want to search over
+metadata.
+• For exact term lookup you can use
+BM25.
+• Recall our RAG lecture!
+CS329Z: Engineering AI Agents
+
+=== SLIDE 28 ===
+Memory System: Knowledge Graph [Rasmussen et al., 2025]
+Zep
+Image Credit: https://www.getzep.com/
+CS329Z: Engineering AI Agents
+Image Credit: https://blog.dailydoseofds.com/p/
+hands-on-build-an-ai-agent-with-human
+
+=== SLIDE 29 ===
+PaQern Overview
+• Learning Procedures from Experience: Recall past successful
+trajectories.
+• Tiered Memory Hierarchy: Organize long-term and short-term
+memory.
+• Reflec<ve Memory Consolida<on: Reflect on the memories before
+storing them.
+• Memory Maintenance: Clean up and remove/update old memories.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 30 ===
+PaMern 1: Learning Procedures
+from Experience
+CS329Z: Engineering AI Agents
+
+=== SLIDE 31 ===
+Voyager [Wang et al., 2023]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2305.16291
+
+=== SLIDE 32 ===
+Voyager Skill Library
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2305.16291
+
+=== SLIDE 33 ===
+Voyager Skill Library
+The Skill Library enables Voyager to craO diamond tools in 102 prompt iteraDons
+Without the skill library this was never achieved.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2305.16291
+
+=== SLIDE 34 ===
+Voyager Skill Library
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2305.16291
+
+=== SLIDE 35 ===
+Agent Workflow Memory (AWM) [Wang et al., 2024]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2409.07429
+
+=== SLIDE 36 ===
+AWM Inducing the “Workflows”
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2409.07429
+
+=== SLIDE 37 ===
+AWM “Workflows”
+These are included in the system prompt as context when solving the task.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2409.07429
+
+=== SLIDE 38 ===
+AWM Results
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2409.07429
+
+=== SLIDE 39 ===
+Skill Files
+CS329Z: Engineering AI Agents
+Image Credit: https://platform.claude.com/cookbook/skills-
+notebooks-01-skills-introduction
+
+=== SLIDE 40 ===
+Skill Files
+CS329Z: Engineering AI Agents
+Image Credit: https://platform.claude.com/docs/en/agents-
+and-tools/agent-skills/overview
+
+=== SLIDE 41 ===
+Limita3on
+• These procedural memory stores are
+not robust to dynamic environments.
+[Cao et al., 2026]
+• Skill files are the common solu+on for
+generalist user-facing agents (can
+also be updated).
+CS329Z: Engineering AI Agents
+???
+
+=== SLIDE 42 ===
+PaMern 2: Tiered Memory
+Hierarchy
+CS329Z: Engineering AI Agents
+
+=== SLIDE 43 ===
+MemGPT [Packer et al., 2024]
+Key Insight: Give the LLM tools to manage its own memory
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2310.08560
+
+=== SLIDE 44 ===
+MemGPT [Packer et al., 2024]
+Key Insight: Give the LLM tools to manage its own memory
+Messages are FIFO
+Vector Database String/Date Lookup
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2310.08560
+
+=== SLIDE 45 ===
+Memory Func3ons: Write/Replace
+Working Context Write Working Context Replace
+Similar tools for archival memory, but not for recall memory.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2310.08560
+
+=== SLIDE 46 ===
+Memory Func3ons: Search
+Recall Storage Archival Storage
+No need to search working memory since it is in context.CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2310.08560
+
+=== SLIDE 47 ===
+MemGPT Results
+CS329Z: Engineering AI Agents
+Slide Credit: CS224N
+
+=== SLIDE 48 ===
+MemoryOS [Kang et al., 2025]
+CS329Z: Engineering AI Agents Image Credit: https://arxiv.org/pdf/2506.06326
+
+=== SLIDE 49 ===
+MemoryOS [Kang et al., 2025]
+Short Term
+Memory
+Medium Term
+Memory
+CS329Z: Engineering AI Agents Long Term
+Persona Memory
+Image Credit: https://arxiv.org/pdf/2506.06326
+
+=== SLIDE 50 ===
+PaMern 3: Reflec+ve Memory
+Consolida+on
+CS329Z: Engineering AI Agents
+
+=== SLIDE 51 ===
+Refresher: Reflexion [Shinn et al., 2023]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2303.11366
+
+=== SLIDE 52 ===
+Refresher: Importance of Reflec3ng
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2303.11366
+
+=== SLIDE 53 ===
+Genera3ve Agents [Park et al., 2023]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2304.03442
+
+=== SLIDE 54 ===
+Genera3ve Agents [Park et al., 2023]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2304.03442
+
+=== SLIDE 55 ===
+Genera3ve Agents [Park et al., 2023]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2304.03442
+
+=== SLIDE 56 ===
+Genera3ve Agents [Park et al., 2023]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2304.03442
+
+=== SLIDE 57 ===
+PaMern 4: Memory Maintenance
+CS329Z: Engineering AI Agents
+
+=== SLIDE 58 ===
+Sleep Time Compute [Lin et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.13171
+
+=== SLIDE 59 ===
+Sleep Time Compute [Lin et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://www.letta.com/blog/sleep-time-compute/
+
+=== SLIDE 60 ===
+Sleep Time Compute [Lin et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.13171
+
+=== SLIDE 61 ===
+A-Mem: Agen<c Memory for LLM Agents [Xu et al., 2025]
+Key Idea: Build an Agent just for Memory Management
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2502.12110
+
+=== SLIDE 62 ===
+A-Mem: Agen<c Memory for LLM Agents [Xu et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2502.12110
+
+=== SLIDE 63 ===
+Mem0 [Chhikara et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.19413
+
+=== SLIDE 64 ===
+Mem0 [Chhikara et al., 2025]
+A background memory workflow detects conflicts and automaDcally updates memories.
+Four memory acDons to resolve: ADD, UPDATE, DELETE, and NOOP
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.19413
+
+=== SLIDE 65 ===
+Recap
+CS329Z: Engineering AI Agents
+
+=== SLIDE 66 ===
+Recap
+CS329Z: Engineering AI Agents
+
+=== SLIDE 67 ===
+EvaluaDng Agent Memory
+Mo+va+on Memory Types Architectures Evalua+on Challenges
+CS329Z: Engineering AI Agents
+
+=== SLIDE 68 ===
+Desiderata
+• Realis<c: Both the memory source (haystack) and the
+queries should reflect real scenarios.
+• Long-Context: No need to benchmark memory on
+short conversa+ons.
+• Challenging: If the benchmark is too easy it won’t
+dis+nguish failures of systems.
+• Verifiable: We should know when the system
+succeeds or fails at the task.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 69 ===
+Overview
+• LoCoMo: Mul+-task benchmark over many long simulated
+conversa+ons with agents role-playing as users.
+• PersonaMem: Personal preference based mul+ple choice over many
+simulated user conversa+ons with evolving preferences.
+• LongMemEval-v2: Web agent trajectory detail recall with diverse
+human-wriMen queries.
+• MemoryArena: Mul+-task verifiable comple+on benchmark with
+progressively building subtasks.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 70 ===
+LoCoMo [Maharana et al., 2024]
+EvaluaDng Very Long-Term ConversaDonal Memory of LLM Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 71 ===
+LoCoMo [Maharana et al., 2024]
+CS329Z: Engineering AI Agents
+Image Credit: https://aclanthology.org/2024.acl-long.747.pdf
+
+=== SLIDE 72 ===
+Construc3ng LoCoMo
+Uses the “GeneraDve
+Agents” Architecture.
+CS329Z: Engineering AI Agents
+Image Credit: https://aclanthology.org/2024.acl-long.747.pdf
+
+=== SLIDE 73 ===
+LoCoMo RAG Results
+Even when models get the right memories they can’t always use them.
+CS329Z: Engineering AI Agents
+Image Credit: https://aclanthology.org/2024.acl-long.747.pdf
+
+=== SLIDE 74 ===
+LoCoMo Proper3es
+🟨
+• Realis<c: Simulated Conversa+ons between users is not exactly what
+we care about agents retrieving from.
+🟨
+• Long-Context: 16.6k tokens per conversa+on
+✅
+• Challenging: Mul+-task, adversarial
+✅
+• Verifiable: Ques+on Answering has ground truth
+People have mulDple conversaDons and their preferences change over Dme
+We can simulate conversaDons with assistant agent instead of between users ➡
+CS329Z: Engineering AI Agents
+
+=== SLIDE 75 ===
+PersonaMem [Jiang et al., 2025]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 76 ===
+PersonaMem [Jiang et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.14225
+
+=== SLIDE 77 ===
+PersonaMem [Jiang et al., 2025]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.14225
+
+=== SLIDE 78 ===
+PersonaMem [Jiang et al., 2025]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 79 ===
+PersonaMem [Jiang et al., 2025]
+Memory/RAG are essenDal, and Mem0 helps with preference evoluDon/recent preferences
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2504.14225
+
+=== SLIDE 80 ===
+PersonaMem Proper3es
+🟨
+• Realis<c: Simulated Conversa+ons between user and agents is beMer
+but mul+ple choice ques+ons are not a realis+c representa+on of
+how agents will need to use the informa+on.
+✅
+• Long-Context: Up to almost 1M tokens in a conversa+on
+🟨
+• Challenging: Mul+ple choice with distractors
+✅
+• Verifiable: Mul+ple choice has ground truth
+What if we could have memory over agent trajectories
+rather than just conversaDons? ➡
+CS329Z: Engineering AI Agents
+
+=== SLIDE 81 ===
+LongMemEval-v2 [Wu et al., 2026]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 82 ===
+LongMemEval-v2 [Wu et al., 2026]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2605.12493
+
+=== SLIDE 83 ===
+LongMemEval-v2 [Wu et al., 2026]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2605.12493
+
+=== SLIDE 84 ===
+LongMemEval-v2 Construc3on
+• Obtain rollouts on four WebArena
+environments with Codex (GPT-5.2 and
+GPT-5-mini).
+• Manually curate ques+ons spanning 5
+categories.
+• Ensure only a few trajectories could
+answer the ques+on.
+• Generate a haystack (100-500 trajectories
+that don’t answer the ques+on)
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2605.12493
+
+=== SLIDE 85 ===
+LongMemEval-v2 Results
+Filesystem memory outperforms retrieval here, although beder model advantage
+Retrieval based memory with Qwen3.5 9B
+CS329Z: Engineering AI Agents
+Filesystem based memory with GPT-5.4-mini
+Image Credit: https://arxiv.org/pdf/2605.12493
+
+=== SLIDE 86 ===
+LongMemEval-v2 Proper3es
+🟨
+• Realis<c: Agent trajectories is even more realis+c for agents, but s+ll
+asking mul+ple choice ques+ons about old observa+ons
+✅
+• Long-Context: Hundreds of millions of tokens in trajectories
+✅
+• Challenging: Only few trajectories in a huge haystack has the answer
+✅
+• Verifiable: Mul+ple choice has ground truth
+Can we test agents on solving realisDc/diverse problems
+rather than mulDple choice? ➡
+CS329Z: Engineering AI Agents
+
+=== SLIDE 87 ===
+MemoryArena [He et al., 2026]
+CS329Z: Engineering AI Agents
+
+=== SLIDE 88 ===
+MemoryArena [He et al., 2026]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2602.16313
+
+=== SLIDE 89 ===
+MemoryArena [He et al., 2026]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2602.16313
+
+=== SLIDE 90 ===
+MemoryArena [He et al., 2026]
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2602.16313
+
+=== SLIDE 91 ===
+MemoryArena [He et al., 2026]
+Memory controllers
+were *weakest*
+method here.
+Lots of headroom!
+Since this is a real and
+complex task, failure
+cannot enDrely be
+adributed to memory.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2602.16313
+
+=== SLIDE 92 ===
+MemoryArena Proper3es
+✅
+• Realis<c: Four dis+nct, realis+c evalua+on environments.
+✅
+• Long-Context: Hundreds of thousands of tokens in trajectories.
+✅
+• Challenging: Solving real tasks with many building constraints.
+✅
+• Verifiable: The constraints on the solu+ons are verifiable.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 93 ===
+Recap
+CS329Z: Engineering AI Agents
+
+=== SLIDE 94 ===
+Recap
+Good agent memory evals should be realis<c, long-context, challenging and verifiable.
+These are all popular and preMy good examples!
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2605.12493
+
+=== SLIDE 95 ===
+Challenges and Open Problems
+Mo+va+on Memory Types Architectures Evalua+on Challenges
+CS329Z: Engineering AI Agents
+
+=== SLIDE 96 ===
+Challenges and Open Problems
+• Choosing what to remember and to forget: Future relevance is
+unknown when the memory is created.
+• Trust, Privacy, and User Control: Memory is an aMack vector for
+agents. Also user memories have important privacy implica+ons.
+• Using Memory Correctly: Many instances of over-personaliza+on due
+to misused memories.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 97 ===
+Choosing what to remember and what to forget
+• Future relevance is unknown
+when a memory is created.
+• Keeping everything increases
+retrieval, context, and
+maintenance costs.
+• Forgeqng can remove useful
+evidence or unresolved
+commitments.
+Memory or joke??? Which aspect to remember?
+CS329Z: Engineering AI Agents
+[Ma et al., 2026]
+
+=== SLIDE 98 ===
+Trust, Privacy, and User Control [Chen et al., 2024]
+Possible to trigger
+model to act on
+poisoned procedural
+memories to take
+dangerous behaviors.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2407.12784
+
+=== SLIDE 99 ===
+Trust, Privacy, and User Control [Shao et al., 2025]
+Agents interact with the
+world without fully
+understanding what you
+wish to keep private.
+Doing so with memory
+can expose personal
+details.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2409.00138
+
+=== SLIDE 100 ===
+Using Memory Correctly [Hu et al., 2026]
+• LLMs are some+mes over-eager
+to use what is in their context.
+• This can be resolved with either
+beMer retrieval or beMer
+training LLMs to ignore
+unimportant context, but
+neither is fully solved.
+• Some users like personaliza+on
+more than others.
+CS329Z: Engineering AI Agents
+Image Credit: https://arxiv.org/pdf/2601.13722v2#page=33
+
+=== SLIDE 101 ===
+Summary
+Mo+va+on Memory Types Architectures Evalua+on Challenges
+CS329Z: Engineering AI Agents
+
+=== SLIDE 102 ===
+Summary
+• Mo+va+ng Agent Memory
+• Types of Agent Memory
+• Agent Memory Architectures
+• Evalua+ng Agent Memory
+• Challenges and Open Problems
+CS329Z: Engineering AI Agents
+
+=== SLIDE 103 ===
+See you Monday for Mul<-Agent
+Systems!
+CS329Z: Engineering AI Agents

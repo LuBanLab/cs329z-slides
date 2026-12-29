@@ -1,0 +1,2761 @@
+# Lecture02_LLMs_for_Builders
+Total Pages: 176
+
+=== SLIDE 1 ===
+CS 329Z: Engineering AI Agents
+LLMs for Builders
+Diyi Yang, Michael Ryan, John Yang
+
+=== SLIDE 2 ===
+The LLM Stack
+LLM
+Applications
+Agent Frameworks
+Multi Agent
+Agent Memory
+Proactive Agents
+Agent Evals
+Agent Design
+…
+LLM
+Adaptation
+Agents
+CS329Z
+Chatbots
+RAG
+Finetuning
+Distillation
+In-Context Learning
+LoRA
+Learning from Feedback (RLHF/DPO)
+CS224N
+CS336
+LLM
+Engineering
+Distributed Compute
+Scaling Laws
+Post-training
+Architectures
+Pretraining
+GPU Kernels
+RL Tokenizer
+CS329Z: Engineering AI Agents CS329Z: Engineering AI Agents
+
+=== SLIDE 3 ===
+We are going to operate at the
+highest level of the LLM stack, but
+it is still important to understand a
+bit about how they work…
+CS329Z: Engineering AI Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 4 ===
+Learning Objectives
+• Understand and explain the core design decisions that go into training and
+inferencing modern Large Language Models (LLMs).
+• Synthesize how these design decisions lead to limitations that impact the
+way in which applications leverage LLMs.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 5 ===
+Lecture Overview
+• What is a Language Model?
+• Language Model Architecture
+• Training
+• Inference
+• LLMs for Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 6 ===
+What is a Language Model?
+Language Models? Architecture Training Inference LLMs for Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 7 ===
+Probability of a
+sequence of tokens Equals Product from the
+first to last token
+of the probability of the current
+token given the previous tokens
+CS329Z: Engineering AI Agents
+
+=== SLIDE 8 ===
+The
+class was about agents .
+The P( ) = 0.0377
+The P( | ) = 0.0001 class
+was
+The P( | , ) = 0.0344 class
+…
+0.0377
+0.0001
+0.0344
+…
+. was about agents
+x =
+The P( | , , , , ) 0.0252 class
+*in practice we typically take the sum of the log of the probabilities instead for numerical stability.
+CS329Z: Engineering AI Agents
+1.2e-17
+
+=== SLIDE 9 ===
+This is a Language
+Model
+CS329Z: Engineering AI Agents
+
+=== SLIDE 10 ===
+Generative vs. Discriminative
+Models
+CS329Z: Engineering AI Agents
+
+=== SLIDE 11 ===
+Learn to Distinguish Classes Learn Distribution of Data
+E.g. E.g.
+- Logistic Regression
+- SVM
+- Naive Bayes
+- Diﬀusion models
+CS329Z: Engineering AI Agents
+Image Credit: Akanksha Malhotra | medium.com
+
+=== SLIDE 12 ===
+Knowledge Check
+Are Language Models that model the probability of a token sequence as shown below
+generative or discriminative?
+This isn’t meant to be a trick question, but the notation here can make it tricky.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 13 ===
+LMs are generative, which means
+we can sample from them.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 14 ===
+Language Model Sampling
+CS329Z: Engineering AI Agents
+
+=== SLIDE 15 ===
+The
+class was about
+CS329Z: Engineering AI Agents
+to
+as
+the
+a
+two
+how
+getting
+three
+time
+“
+
+=== SLIDE 16 ===
+to
+to was about
+P( | , , , ) = 0.3171 The class
+as
+as was about
+P( | , , , ) = 0.0491 The class
+the
+the was about
+P( | , , , ) = 0.036 The class
+a
+a was about
+P( | , , , ) = 0.033 The class
+two
+two was about
+P( | , , , ) = 0.0147 The class
+about
+how
+how was about
+P( | , , , ) = 0.0124 The class
+P( | , , , ) = 0.0101 The class
+getting
+getting was about
+P( | , , , ) = 0.01 The class
+three
+three was about
+time
+time was about
+P( | , , , ) = 0.0091 The class
+“
+“ was about
+P( | , , , ) = 0.0081 The class
+CS329Z: Engineering AI Agents
+
+=== SLIDE 17 ===
+to 0.3171
+as 0.0491
+the 0.036
+a 0.033
+two 0.0147
+about
+how 0.0124
+getting 0.0101
+three 0.01
+time 0.0091
+“ 0.0081
+CS329Z: Engineering AI Agents
+
+=== SLIDE 18 ===
+be
+begin
+go
+start
+about to
+get
+become
+enter
+take
+end
+graduate
+CS329Z: Engineering AI Agents
+0.1501
+0.0855
+0.0627
+0.0496
+0.0390
+0.0342
+0.0313
+0.0220
+0.0192
+0.0180
+We don’t always have to pick the most
+likely next token. There are diﬀerent
+sampling (decoding) strategies.
+• Greedy
+• Nucleus (top p)
+• Top k
+•
+…
+
+=== SLIDE 19 ===
+class was about
+The to begin .
+CS329Z: Engineering AI Agents
+
+=== SLIDE 20 ===
+Temperature
+Divide all the
+probabilities by
+some temperature T
+and then renormalize
+to sum to 1.
+CS329Z: Engineering AI Agents
+Image Credit: https://towardsdatascience.com/
+decoding-the-temperature-parameter-in-llms/
+
+=== SLIDE 21 ===
+Beam Search
+CS329Z: Engineering AI Agents
+Image Credit: https://medium.com/@chawthirisan/
+beam-search-navigating-possibilities-with-controlled-
+exploration-dde901e9baa7
+
+=== SLIDE 22 ===
+Considerations for Sampling
+• Each Sampling Strategy has diﬀerent tradeoﬀs
+• Temperature and Top-p/Top-k help with diversity
+• The strategy you use may depend on your task
+• Math/Code are more predictable (lower temperature)
+• Creative Writing may benefit from higher diversity
+• Your strategy also depends on your budget (beam search has higher time and
+memory complexity)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 23 ===
+Further Reading
+• Decoding Strategies in Large Language Models: https://huggingface.co/
+blog/mlabonne/decoding-strategies
+• Tokenizers: https://huggingface.co/learn/llm-course/en/chapter2/4
+• Generative Models: https://deepgenerativemodels.github.io/notes/
+introduction/
+CS329Z: Engineering AI Agents
+
+=== SLIDE 24 ===
+Language Model Architecture
+Language Models? Architecture Training Inference LLMs for Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 25 ===
+A brief history of Language Model Architectures
+• N-gram Models (Pre 2010s)
+• First Neural Language Model (2003)
+• Recurrent Neural Network Language Models (2010)
+• Long Short Term Memory (Invented 1997 & popularized for LMs 2014)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 26 ===
+Transformers
+CS329Z: Engineering AI Agents
+Figure Credit: DeltaNet Explained (Part III) |
+Songlin Yang
+
+=== SLIDE 27 ===
+Transformers: Attention Is All You Need (2017)
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin
+Decoder
+Encoder
+CS329Z: Engineering AI Agents
+Image Credit: Attention Is All You Need
+
+=== SLIDE 28 ===
+Decoder-only Transformer
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 29 ===
+Decoder-only Transformer
+Embedding
+… … … …
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 30 ===
+Decoder-only Transformer
+Positional
+Embedding
+… +
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 31 ===
+Decoder-only Transformer
+…
+…
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 32 ===
+Important! Pay Close Attention Here!
+If you get lost here much of the rest of the lecture will be
+very confusing!
+CS329Z: Engineering AI Agents
+
+=== SLIDE 33 ===
+Attention
+Layer
+…
+…
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 34 ===
+Attention
+Layer
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 35 ===
+Attention
+Layer
+Matrix
+Multiply to
+obtain Q, K, V
+activations
+Q V
+KT
++
++
++
+WQ WK WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 36 ===
+Attention
+Layer
+X
+Q V
+KT
++
++
++
+WQ WK WV
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 37 ===
+Attention
+Layer
+Causal
+Attention
+Mask
+X
+Q V
+KT
++
++
++
+WQ WK WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 38 ===
+Attention
+Layer
+(
+÷
+)
+X
+Q V
+KT
++
++
++
+WQ WK WV
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 39 ===
+Attention
+Layer
+( Softmax( ÷
+)
+)=
+X
+Q V
+KT
++
++
++
+WQ WK WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 40 ===
+Attention
+Layer
+( Softmax( ÷
+)
+)=X
+X
+Q V
+KT
++
++
++
+WQ WK WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 41 ===
+Attention
+Layer
+… +
+…
+…
+…
+…
+WO
+Softmax(
+÷
+)=
+X
+Matrix
+Multiply to
+project back
+to model
+dimensions
+X
+Q V
+KT
++
++
++
+WQ WK WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 42 ===
+Attention
+Layer
+… +
+…
+…
+…
+…
+WO
+Softmax(
+÷
+)=
+X
+Residual
+Connection
++
+X
+Q V
+KT
++
++
++
+WQ WK WV
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 43 ===
+Attention
+Layer
+… +
+…
+…
+…
+…
+WO
+Softmax(
+÷
+)=
+X
+Multi-Head
+Attention
+Layer
++
+X
+Q V
+KT
++
++
++
+WQ WK WV
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 44 ===
+Multi-Head
+Attention
+Layer
+Softmax(
+÷
+)=
+X
+1. Multiple
+Weight
+Matrices
+X
+Q V
+KT
++
++
++
+WQ WK WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 45 ===
+Multi-Head
+Attention
+Layer
+Softmax( ÷dk ÷dk ÷. )=
+)=
+)=
+X
+1. Multiple
+Weight
+Matrices
+X
+Q V
+KT
++
++ +
++
++ +
++ +
++
+WQ WQ WQ WK WK WK WV
+WV WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 46 ===
+Multi-Head
+Attention
+Layer
+Softmax( ÷dk ÷dk ÷. )=
+)=
+)=
+X
+1. Multiple
+Weight
+Matrices
+X
+Q V
+KT
++
++ +
++
++ +
++ +
++
+2. Concatenate
+Attention
+Outputs
+WQ WQ WQ WK WK WK WV
+WV WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+class about
+was
+The
+CS329Z: Engineering AI Agents
+
+=== SLIDE 47 ===
+Multi-Head
+Attention
+Layer
++
+1. Multiple
+Weight
+Matrices
+… +
+…
+…
+…
+…
+WO
+Softmax( ÷dk ÷dk ÷.
+)=
+)=
+)=
+X
+Q V
+KT
++
++ +
++
++ +
+X
++ +
++
+WQ WQ WQ WK WK WK WV
+WV WV
+2. Concatenate
+Attention
+Outputs
+3. Bigger
+Projection Matrix
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 48 ===
+Multi-Head
+Attention
+Layer
+… +
+…
+…
+…
+…
+WO
+Softmax( ÷dk ÷dk ÷.
+)=
+)=
+)=
+X
++
+X
+Q V
+KT
++
++ +
++
++ +
++ +
++
+WQ WQ WQ WK WK WK WV
+WV WV
+… +
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 49 ===
+…
+…
+Decoder-only
+…
+…
+Transformer
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 50 ===
+Decoder-only
+Transformer
+…
+…
+…
+…
+Multi-head, Causal
+Self-Attention Layer
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 51 ===
+Decoder-only
+Transformer
+…
+…
+Layer Norm( )
+…
+…
+Multi-head, Causal
+Self-Attention Layer
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 52 ===
+Decoder-only
+Transformer
+…
+…
+Layer Norm( )
+…
+…
++
+Multi-head, Causal
+Self-Attention Layer
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 53 ===
+Decoder-only
+Transformer
+…
+…
+…
+…
+Feed Forward
+…
+…
+Layer Norm( )
+…
+…
++
+Multi-head, Causal
+Self-Attention Layer
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 54 ===
+Decoder-only
+Transformer
+…
+…
+…
+…
+Feed Forward
++
+…
+…
+Layer Norm( )
+…
+…
++
+Multi-head, Causal
+Self-Attention Layer
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 55 ===
+Decoder-only
+…
+…
+…
+Transformer
+…
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 56 ===
+Decoder-only
+Transformer
+…
+…
+…
+…
+Transformer
+Block
+x N
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 57 ===
+Decoder-only
+Transformer
+LM Head
+…
+…
+Layer Norm( )
+…
+…
+Transformer
+Block
+x N
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 58 ===
+…
+Decoder-only
+Transformer
+…
+…
+…
+LM Head
+…
+…
+Layer Norm( )
+…
+…
+Transformer
+Block
+x N
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 59 ===
+Decoder-only
+Transformer
+…
+…
+Softmax( )
+…
+…
+LM Head
+…
+…
+Layer Norm( )
+…
+…
+Transformer
+Block
+x N
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 60 ===
+Softmax( )…
+Softmax( )…
+…
+Softmax( )
+Softmax( )…
+…
+…
+Softmax( )
+…
+…
+LM Head
+…
+…
+Layer Norm( )
+…
+…
+Transformer
+Block
+x N
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 61 ===
+Attention vs Recurrence
+O(1) Sequential Operations is a huge deal for parallel training on GPUs!
+O(n²) Sequence length means long context becomes expensive.
+CS329Z: Engineering AI Agents
+Table Credit: Attention Is All You Need
+
+=== SLIDE 62 ===
+Transformers were better and cheaper
+CS329Z: Engineering AI Agents
+Table Credit: Attention Is All You Need
+
+=== SLIDE 63 ===
+Linear Attention
+CS329Z: Engineering AI Agents
+Figure Credit: DeltaNet Explained (Part III) |
+Songlin Yang
+
+=== SLIDE 64 ===
+…
+Attention
+Layer
+… +
+Softmax(
+÷
+)=
+Linear
+Attention
++
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
+X
+WO
++
+WV
+
+=== SLIDE 65 ===
+…
+… +
+Softmax(
+÷
+)=
+Linear
+Attention
++
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+…
+… +
+…
+The
+CS329Z: Engineering AI Agents
+X
+WO
++
+WV
+
+=== SLIDE 66 ===
+…
+Linear
+Attention
+… +
+“Drop Softmax”
++
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+…
+… +
+…
+The
+CS329Z: Engineering AI Agents
+X
+WO
++
+WV
+
+=== SLIDE 67 ===
+…
+Linear
+Attention
+… +
+“Drop Softmax”
+Everything here is
+now linear!
+We can change the
+associativity.
+Let’s Multiply K and
+V instead.
++
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
+X
+WO
++
+WV
+
+=== SLIDE 68 ===
+Linear
+Attention
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
++
+WV
+
+=== SLIDE 69 ===
+Linear
+Attention
+S1
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
++
+WV
+
+=== SLIDE 70 ===
+Linear
+Attention
+X
+S1
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
++
+WV
+
+=== SLIDE 71 ===
+WO
+Linear
+Attention
+…
+… +
+…
+The
+CS329Z: Engineering AI Agents
+…
++
+…
+X
+S1
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
++
+WV
++
+
+=== SLIDE 72 ===
+…
+WO
++
+Linear
+Attention
+X
+Update
+RuleX
+Q V
+KT
++
++
+…
+S1
++
+WV
++
+WQ WK …
+Layer Norm( )
+…
+… +
+…
+The
+CS329Z: Engineering AI Agents
+
+=== SLIDE 73 ===
+WO
++
+Linear
+Attention
+X
+Update
+RuleX
+Q V
+KT
++
++
+…
+S1
++
+Clear
+Unimportant
+Memory
++
+WQ WK WV
+Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
+
+=== SLIDE 74 ===
+WO
++
+Linear
+Attention
+X
+Update
+RuleX
+Q V
+KT
++
++
+…
+S1
++
+Save the state
++
+WQ WK WV
+Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
+
+=== SLIDE 75 ===
+WO
++
+Linear
+Attention
+X
+Update
+RuleX
+Q V
+KT
++
++
+…
+S1
++
++
+WQ WK WV
+…
+Layer Norm( )
+…
+…
+… +
+…
+… +
+…
+The
+The
+CS329Z: Engineering AI Agents
+class
+
+=== SLIDE 76 ===
+WO
++
+Linear
+Attention
+X
+Update
+RuleX
+Q V
+KT
++
++
+…
+S1
++
++
+WQ WK WV
+…
+Layer Norm( )
+…
+…
+… +
+…
+… +
+…
+The
+The
+CS329Z: Engineering AI Agents
+class
+
+=== SLIDE 77 ===
+WO
++
+Linear
+Attention
+X
+Update
+RuleX
+Q V
+KT
++
++
+…
+S1
++
++
+WQ WK WV
+…
+Layer Norm( )
+…
+…
+… +
+…
+… +
+…
+The
+The
+CS329Z: Engineering AI Agents
+class
+
+=== SLIDE 78 ===
+WO
++
+Linear
+Attention
+X
+Update
+S2
+RuleX
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+… +
+…
+…
+…
+… +
+…
+The
+The
+CS329Z: Engineering AI Agents
+class
+…
++
++
+WV
+S1
++ +
+
+=== SLIDE 79 ===
+…
+WO
++
+Linear
+Attention
+X
+Update
+S2
+RuleX
+Q V
+KT
++
++
+… +
+…
+…
+… +
+…
+Layer Norm( )
+…
+…
+The
+The
+CS329Z: Engineering AI Agents
+class
+…
++
++
+WV
+S1
++ +
+WQ WK
+
+=== SLIDE 80 ===
+WO
++
+Linear
+Attention
+X
+Update
+S2
+RuleX
+Q V
+KT
++
++
+…
+… +
+…
+…
+… +
+Layer Norm( )
+…
+…
+The
+CS329Z: Engineering AI Agents
+class
++
+Clear
+Unimportant
+Memory
++
+WQ WK WV
+
+=== SLIDE 81 ===
+WO
+…
++
+Linear
+Attention
+X
+Update
+S3
+RuleX
+Q V
+KT
++
++
+… +
+…
+…
+Layer Norm( )
+…
+…
+… +
+…
+… +
+The
+The
+CS329Z: Engineering AI Agents
+class
++
+…
++
+WV
+…
+…
+was
+S2
++ +
+WQ WK
+
+=== SLIDE 82 ===
+WO
+…
++
+Linear
+Attention
+X
+Update
+S4
+RuleX
+Q V
+KT
++
++
+WQ WK … +
+…
+…
+Layer Norm( )
+…
+…
+… +
+…
+… +
+The
+The
+CS329Z: Engineering AI Agents
+class
++
+…
++
+WV
+…
+…
+was
+S3
++ +
+… +
+…
+…
+about
+
+=== SLIDE 83 ===
+Linear Attention is way faster and has a better memory footprint
+CS329Z: Engineering AI Agents
+Figure Credit: Transformers are RNNs Fast
+Autoregressive Transformers with Linear Attention
+
+=== SLIDE 84 ===
+However… it struggles more with longer context
+CS329Z: Engineering AI Agents
+Figure Credit: RULER: What’s the Real Context
+Size of Your Long-Context Language Models?
+
+=== SLIDE 85 ===
+A Note about Context Length
+Nothing the Transformer or Linear Attention enforced a strict context length…
+except the way the model processes positional embeddings.
+In practice we need the model to learn to use the positional embeddings so we are
+limited to the context length that we trained the model with.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 86 ===
+Bringing it together
+CS329Z: Engineering AI Agents
+Figure Credit: DeltaNet Explained (Part III) |
+Songlin Yang
+
+=== SLIDE 87 ===
+Full Softmax Attention vs Linear Attention
+Full Softmax Attention Linear Attention
+- O(n²) in context length - O(n) in context length
+- All tokens can refer back to all
+prior tokens
+- Helps long context
+- KV Cache (memory) grows O(n) - New tokens interact with a
+compressed state representation
+- Harder for long context
+- State representation uses
+constant memory
+CS329Z: Engineering AI Agents
+
+=== SLIDE 88 ===
+In practice people mix global and linear attention
+CS329Z: Engineering AI Agents
+Figure Credit: DeltaNet Explained (Part III) |
+Songlin Yang
+
+=== SLIDE 89 ===
+In practice people mix global and linear attention
+CS329Z: Engineering AI Agents
+Figure Credit: DeltaNet Explained (Part III) |
+Songlin Yang
+
+=== SLIDE 90 ===
+Kimi K3
+Feed Forward
+Multi-Head
+(Latent) Attention
+Feed Forward
+Linear Attention
+CS329Z: Engineering AI Agents
+Figure Credit: Kimi K3: Open Frontier
+Intelligence | arxiv 2607.24653
+
+=== SLIDE 91 ===
+Why does all of this matter for agents?
+• Agents can deal with extremely long contexts
+• Inference eﬃciency is a design consideration in building agentic systems
+• Knowing the underlying model architectures can help you select the right
+model for your agentic application
+• Developing the harness and scaﬀolding around your particular model’s
+strengths and weaknesses will make you a better agent engineer!
+CS329Z: Engineering AI Agents
+
+=== SLIDE 92 ===
+LLM Training
+Language Models? Architecture Training Inference LLMs for Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 93 ===
+Defining the Loss
+CS329Z: Engineering AI Agents
+
+=== SLIDE 94 ===
+Training Data (Example)
+The class was about how
+agents work, and how to
+build AI systems that use
+tools, retrieve information,
+and carry out tasks across
+multiple steps…
+CS329Z: Engineering Engineering
+AI Agents
+
+=== SLIDE 95 ===
+The
+class was about
+CS329Z: Engineering AI Agents
+to
+as
+the
+a
+two
+how
+getting
+three
+time
+“
+
+=== SLIDE 96 ===
+to
+as
+the
+a
+two
+about
+how
+getting
+three
+time
+“
+0.3171
+0.0491
+0.036
+0.033
+0.0147
+0.0124
+0.0101
+0.01
+0.0091
+0.0081
+CS329Z: Engineering AI Agents
+The class was about
+how agents work…
+
+=== SLIDE 97 ===
+to
+as
+the
+a
+two
+about
+how
+getting
+three
+time
+“
+0.3171
+0.0491
+0.036
+0.033
+0.0147
+0.0124
+0.0101
+0.01
+0.0091
+0.0081
+CS329Z: Engineering AI Agents
+The class was about
+how agents work…
+
+=== SLIDE 98 ===
+about
+how 0.0124
+CS329Z: Engineering AI Agents
+The class was about
+how agents work…
+
+=== SLIDE 99 ===
+Loss = - log(0.0124) =1.907
+about
+how 0.0124
+The class was about
+how agents work…
+CS329Z: Engineering AI Agents
+
+=== SLIDE 100 ===
+Cross Entropy Loss
+1 when this is the
+token in the data
+0 when this is not the
+token in the data
+log probability of that
+token
+For every token in
+the vocabulary
+CS329Z: Engineering AI Agents
+
+=== SLIDE 101 ===
+Pretraining
+CS329Z: Engineering AI Agents
+
+=== SLIDE 102 ===
+Data
+Text
+Rule-Based
+Extraction Deduplication
+Filters
+Lang ID
+HTML
+Quality
+Filters
+Final Training
+Data
+CS329Z: Engineering AI Agents
+
+=== SLIDE 103 ===
+Data
+CS329Z: Engineering AI Agents
+Image Credit: DataComp-LM: In Search of the
+Next Generation of Training Sets for Language
+Models. arXiv:2406.11794.
+
+=== SLIDE 104 ===
+Data
+CS329Z: Engineering AI Agents
+Image Credit: Nemotron-CC-Math: A 133 Billion-
+Token-Scale High Quality Math Pretraining
+Dataset. arXiv:2508.15096
+
+=== SLIDE 105 ===
+Examples of Data from DCLM
+Data
+AnimeSuki Forum (
+It's 7 a.m. at the Culinary Institute of America at Greystone. Chef John Difilippo is in front of his
+Next: , Previous: DTIME, Up: Intrinsic Procedures
+baking and pastry class, explaining the diﬀerence between a pie and a tart. “This is not a pie, it’s a
+tart,” he tells the students, who are surprisingly alert and maybe even a little hyper for so early in the
+- Suggestions (
+morning. They lean forward in their seats. “A tart is more refined than a pie, while a pie is more rustic,”
+he tells them. RECIPE: Pear ...
+- - trying something new (
+8.48 EOSHIFT — End-oﬀ shift function
+tedybearsoka 2013-06-27 00:21
+Register to view this Article
+trying something new
+EOSHIFT(ARRAY, SHIFT[,BOUNDARY, DIM]) performs an end-oﬀ shift on elements of ARRAY along
+the dimension of DIM. If DIM is omitted it is taken to be 1. DIM is a scaler of type INTEGER in the
+anybody know of a hacking anime. ide like it to involve a person who is a legendary hacker or
+range of 1 /leq DIM /leq n) where n is the rank of ARRAY. If the rank of ARRAY is one, then all
+something like that.the only other thing is can the anime be dubbed (well actually ide prefer it to be
+elements of ARRAY are shifted by SHIFT places. If rank is greater than one, then all complete rank
+Why Register for FREE?
+dubbed) :)
+one sections of ARRAY along the given dimension are shifted. Elements shifted out one end of each
+rank one section are dropped. If BOUNDARY is present then the corresponding value of from
+BOUNDARY is copied back in the other end. If BOUNDARY is not present then the following are
+SeijiSensei 2013-06-27 08:07
+copied in depending on the type of ARRAY.
+Watch the movie Summer Wars. It's been dubbed by Funimation.
+CS329Z: All the kids in the extraordinary Dennou Coil are hackers of varying skills. It's only subtitled, though.
+Array Type Boundary Value
+Already registered? here.
+Shirow Masamune's Real Drive also has hacking, but it's presented in an very unconventional way.
+Numeric 0 of the type and kind of ARRAY.
+Also subtitled.
+Logical .FALSE..
+Engineering Engineering
+AI Agents
+Character(len) len blanks
+
+=== SLIDE 106 ===
+Data
+CS329Z: Engineering AI Agents
+Image Credit: The Pile: An 800GB Dataset of Diverse
+Text for Language Modeling. arXiv: 2101.00027
+
+=== SLIDE 107 ===
+Data Mixing
+CS329Z: Engineering AI Agents
+Image Credit: Olmix: A Framework for Data
+MixingThroughout LM Development | arxiv 2602.12237
+
+=== SLIDE 108 ===
+Midtraining
+CS329Z: Engineering Engineering
+AI Agents
+
+=== SLIDE 109 ===
+Change your data mix to be focused more
+on your target domains (math, code, etc)
+CS329Z: Engineering AI Agents Engineering
+Image Credit: Curating 25 Trillion Tokens for LLM
+Pretraining | https://openathena.ai
+
+=== SLIDE 110 ===
+Mixing in more of your target domain data
+into “pretraining” tends to help
+CS329Z: Engineering AI Agents Engineering Image Credit: The Finetuner's Fallacy: When to
+Pretrain with Your Finetuning Data. arxiv 2603.16177
+
+=== SLIDE 111 ===
+CS329Z: Engineering AI Agents Engineering Image Credit: Midtraining Bridges Pretraining and
+Posttraining Distributions. arxiv 2510.14865
+
+=== SLIDE 112 ===
+Posttraining
+CS329Z: Engineering AI Agents
+
+=== SLIDE 113 ===
+Instruction Finetuning
+CS329Z: Engineering AI Agents
+Image Credit: Scaling Instruction-Finetuned
+Language Models. arxiv 2210.11416
+
+=== SLIDE 114 ===
+Learning from Human Preferences
+CS329Z: Engineering AI Agents
+Image Credit: Training language models to follow
+instructions with human feedback. arxiv 2203.02155
+
+=== SLIDE 115 ===
+Problems with Human Feedback
+• Human annotators can be unreliable
+• Everyone has diﬀerent preferences
+• Leads to bad incentives for model optimization (sycophancy,
+authoritativeness)
+• The data itself can be sourced unethically
+CS329Z: Engineering AI Agents
+Slide inspiration: CS329X
+
+=== SLIDE 116 ===
+Reinforcement Learning with Verifiable
+Rewards (RLVR)
+• Make the reward verifiable
+• Great for math and code!
+• Need to be careful about the verifier
+design
+Verifiable Rewards
+- Unit Tests
+- Lean Proof
+- Exact Match
+- System state
+-
+…
+CS329Z: Engineering AI Agents
+Image Credit: DeepSeekMath: Pushing the Limits of Mathematical
+Reasoning in Open Language Models | arxiv 2402.03300
+
+=== SLIDE 117 ===
+Agent-Specific Training (E.g. SWE-Smith)
+CS329Z: Engineering AI Agents
+Image Credit: SWE-smith: Scaling Data for Software
+Engineering Agents | arxiv 2504.21798
+
+=== SLIDE 118 ===
+SWE-Smith
+CS329Z: Engineering AI Agents
+Image Credit: SWE-smith: Scaling Data for Software
+Engineering Agents | arxiv 2504.21798
+
+=== SLIDE 119 ===
+LLM Inference
+Language Models? Architecture Training Inference LLMs for Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 120 ===
+Prefill and Decode
+CS329Z: Engineering AI Agents
+
+=== SLIDE 121 ===
+GPUs
+CS329Z: Engineering AI Agents
+Image Credit: https://developer.nvidia.com/blog/cuda-
+refresher-reviewing-the-origins-of-gpu-computing/
+
+=== SLIDE 122 ===
+Roofline Performance Model
+CS329Z: Engineering AI Agents
+Image Credit: https://docs.nersc.gov/tools/
+performance/roofline/
+
+=== SLIDE 123 ===
+Prefill and Decode
+CS329Z: Engineering AI Agents
+Image Credit: https://huggingface.co/blog/tngtech/llm-
+performance-prefill-decode-concurrent-requests
+
+=== SLIDE 124 ===
+Prefill
+… +
+…
+…
+…
+…
+WO
+Softmax(
+÷
+)=
+X
++
+X
+Q V
+KT
++
++
++
+WQ WK WV
+…
+…
+Layer Norm( )
+…
+…
+… … … …
+… +
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 125 ===
+…
+Decode
+… +
+Softmax(
+÷
+)=
++
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+…
+… +
+…
+The
+CS329Z: Engineering AI Agents
+X
+WO
++
+WV
+
+=== SLIDE 126 ===
+Decode
+Clear
+Unimportant
+Memory
+… +
+Softmax(
+÷
+)=
++
+X
+Q V
+KT
++
++
+WQ WK Layer Norm( )
+… +
+…
+…
+The
+CS329Z: Engineering AI Agents
+X
+WO
++
+WV
+
+=== SLIDE 127 ===
+…
+Decode
+… +
+Softmax(
+÷
+)=
++
+X
+Q V
+KT
++
++
+WQ WK …
+Layer Norm( )
+… +
+… …
+… …
+… +
+The
+CS329Z: Engineering AI Agents
+class
+X
+WO
++
+WV
+
+=== SLIDE 128 ===
+Decode
+Clear
+Unimportant
+Memory
+… +
+Softmax(
+÷
+)=
++
+X
+Q V
+KT
++
++
+WQ WK … +
+…
+…
+… +
+Layer Norm( )
+…
+…
+The
+CS329Z: Engineering AI Agents
+class
+X
+WO
++
+WV
+
+=== SLIDE 129 ===
+Decode
+WO…
+… +
+Softmax(
+÷
+)=
+X
++
+X
+Q V
+KT
++
++
++
+WQ WK WV
+Layer Norm( )
+…
+… +
+… … …
+… … …
+… + … +
+The
+CS329Z: Engineering AI Agents
+class
+was
+
+=== SLIDE 130 ===
+Decode
+Clear
+Unimportant
+Memory
+… +
+Softmax(
+÷
+)=
++
+X
+Q V
+KT
++
++
+WQ WK … +
+…
+…
+Layer Norm( )
+…
+… +
+…
+… +
+The
+CS329Z: Engineering AI Agents
+class
+WO
+X
++
+WV
+…
+…
+was
+
+=== SLIDE 131 ===
+Decode
+WO
+… +
+…
+Softmax(
+÷
+)=
+X
++
+X
+Q V
+KT
++
++
++
+WQ WK WV
+… +
+Layer Norm( )
+…
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 132 ===
+Decode
+Clear
+Unimportant
+Memory
+WO
+… +
+Softmax(
+÷
+)=
+X
++
+X
+Q V
+KT
++
++
++
+WQ WK WV
+Layer Norm( )
+… +
+…
+…
+… … …
+… + … + … +
+… … …
+The
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 133 ===
+KT V KV Cache
+… … … …
+… +
+… … … …
+… + … + … +
+The
+class about
+was
+CS329Z: Engineering AI Agents
+
+=== SLIDE 134 ===
+Roofline Performance Model
+Decode
+Prefill
+CS329Z: Engineering AI Agents
+Image Credit: https://docs.nersc.gov/tools/
+performance/roofline/
+
+=== SLIDE 135 ===
+Metrics
+CS329Z: Engineering AI Agents
+Image Credit: https://docs.nersc.gov/tools/
+performance/roofline/
+
+=== SLIDE 136 ===
+Speculative Decoding
+upon
+a there
+time
+upon
+time
+a there
+Draft
+Model
+Draft
+Model
+Draft
+Model
+Draft
+Model
+Target Model
+Once
+upon time
+a
+Once
+upon time
+a
+CS329Z: Engineering AI Agents
+Image Inspiration: Speed Up LLM Inference with
+Speculative Decoding | medium.com
+
+=== SLIDE 137 ===
+Speculative Decoding
+Some domains are more
+predictable than others
+CS329Z: Engineering AI Agents
+Image Credit: Accelerating Large Language Model
+Decoding with Speculative Sampling | arxiv 2302.01318
+
+=== SLIDE 138 ===
+Inference Time Scaling (Test Time Scaling)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 139 ===
+Chain of Thought
+CS329Z: Engineering AI Agents
+Image Credit: Chain-of-Thought Prompting Elicits
+Reasoning in Large Language Models | arxiv 2201.11903
+
+=== SLIDE 140 ===
+Reasoning LLM
+Query
+A jacket costs $80. The store raises
+its price by 25%, then offers a 25%
+discount on the new price.
+What is the final price?
+Traditional LLM
+After the 25% increase, the jacket
+costs:
+$80 × 1.25 = $100.
+The 25% discount applies to that
+new price:
+$100 × 0.75 = $75.
+CS329Z: Engineering AI Agents
+Reasoning LLM
+Adding 25% and subtracting 25% appears to
+produce no change, suggesting a final price of
+$80.
+Wait… That cancellation would require both
+percentages to use the same base amount. Here,
+the discount applies to the increased price.
+So the increase is 25% of $80, or $20, bringing
+the price to $100. Then the discount is 25% of
+$100, or $25, bringing the price to $75.
+Let me check that. $80 + $20 − $25 = $75. Okay.
+The jacket’s final price is $75, which is $5 less
+than its original price.
+Image Inspiration: https://magazine.sebastianraschka.com/p/
+controlling-reasoning-eﬀort-in-llms
+
+=== SLIDE 141 ===
+Reasoning LLM
+CS329Z: Engineering AI Agents
+Image Credit: https://magazine.sebastianraschka.com/p/
+controlling-reasoning-eﬀort-in-llms
+
+=== SLIDE 142 ===
+Max
+Medium
+Low
+CS329Z: Engineering AI Agents Image Credit: https://openai.com/index/introducing-
+gpt-6-sol-and-luna/
+
+=== SLIDE 143 ===
+Setting the Reasoning Level (GPT-OSS)
+System Prompt
+Reasoning: low
+System Prompt
+Reasoning: medium
+System Prompt
+Reasoning: high
+User Prompt
+Solve this math problem...
+CS329Z: Engineering AI Agents
+
+=== SLIDE 144 ===
+Some ways it is done:
+Inkling (Thinking Machines)
+Kimi K3 (Moonshot)
+Reward = 1 for correct, 0 for wrong,
+-1 for wrong and exceeds budget
+General Task
+Teacher (High)
+General Agent
+Teacher (High)
+Coding Agent
+Teacher (High)
+Set Lambda higher for low eﬀort
+Set Lambda lower for high eﬀort
+General Task
+Teacher (Med)
+General Agent
+Teacher (Med)
+Coding Agent
+Teacher (Med)
+General Task
+Teacher (Low)
+General Agent
+Teacher (Low)
+Coding Agent
+Teacher (Low)
+Student
+CS329Z: Engineering AI Agents
+Multi Teacher Distillation
+
+=== SLIDE 145 ===
+Scaling with Repeated Sampling
+CS329Z: Engineering AI Agents
+Image Credit: Large Language Monkeys: Scaling Inference
+Compute with Repeated Sampling | arxiv 2407.21787
+
+=== SLIDE 146 ===
+Scaling with Repeated Sampling
+CS329Z: Engineering AI Agents
+Image Credit: Large Language Monkeys: Scaling Inference
+Compute with Repeated Sampling | arxiv 2407.21787
+
+=== SLIDE 147 ===
+What if you don’t have a verifier? Self-Consistency
+CS329Z: Engineering AI Agents
+Image Credit: Self-Consistency Improves Chain of Thought
+Reasoning in Language Models | arxiv 2203.11171
+
+=== SLIDE 148 ===
+What if you don’t have a verifier? Self-Consistency
+CS329Z: Engineering AI Agents
+Image Credit: Self-Consistency Improves Chain of Thought
+Reasoning in Language Models | arxiv 2203.11171
+
+=== SLIDE 149 ===
+LLMs for Agents
+Language Models? Architecture Training Inference LLMs for Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 150 ===
+CS329Z: Engineering AI Agents
+
+=== SLIDE 151 ===
+Structured I/O
+CS329Z: Engineering AI Agents
+
+=== SLIDE 152 ===
+Motivating Structured I/O
+Require a shared contract of how these system components will communicate.
+CS329Z: Engineering AI Agents
+Image Credit: https://bair.berkeley.edu/blog/2024/02/18/
+compound-ai-systems/
+
+=== SLIDE 153 ===
+Constrained Decoding
+Force the language model to output to a particular structure
+CS329Z: Engineering AI Agents
+Image Credit: SGLang: Eﬃcient Execution of Structured
+Language Model Programs | arxiv 2312.07104
+
+=== SLIDE 154 ===
+Constrained Decoding
+Force the language model to output to a particular structure
+SGLang has Finite State Machines for decoding (among other optimizations)
+CS329Z: Engineering AI Agents
+Image Credit: SGLang: Eﬃcient Execution of Structured
+Language Model Programs | arxiv 2312.07104
+
+=== SLIDE 155 ===
+DSPy Signatures
+CS329Z: Engineering AI Agents
+Image Credit: https://dspy.ai/current/
+
+=== SLIDE 156 ===
+DSPy Signatures: Peek inside
+System Prompt
+Your input fields are:
+1. `message` (str):
+Your output fields are:
+1. `name` (str):
+2. `email` (Union[str, NoneType]):
+3. `intent` (Literal['meeting', 'intro', 'follow-up']):
+All interactions will be structured in the following way, with the appropriate values filled in.
+[[ ## message ## ]]
+{message}
+[[ ## name ## ]]
+{name}
+[[ ## email ## ]]
+{email} # note: the value you produce must adhere to the JSON schema: {"anyOf": [{"type": "string"}, {"type": "null"}]}
+[[ ## intent ## ]]
+{intent} # note: the value you produce must exactly match (no extra characters) one of: meeting; intro; follow-up
+[[ ## completed ## ]]
+In adhering to this structure, your objective is:
+Extract contact info.
+User Prompt
+[[ ## message ## ]]
+I'm Sarah(sarah@acme.co). Meet Thursday?
+Respond with the corresponding output fields, starting with the field `[[ ## name ## ]]`, then `[[ ## email ## ]]` (must be formatted as a valid Python Union[str,
+NoneType]), then `[[ ## intent ## ]]` (must be formatted as a valid Python Literal['meeting', 'intro', 'follow-up']), and then ending with the marker for `[[ ##
+completed ## ]]`.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 157 ===
+Constrain the Model: Classifiers
+Train a small head on top of embeddings to map to class labels
+CS329Z: Engineering AI Agents
+Image Credit: https://jalammar.github.io/a-visual-guide-to-
+using-bert-for-the-first-time/
+
+=== SLIDE 158 ===
+Constrain the Model: System One Models
+Popular term right now, but roughly classifiers with adaptable options (for “decisions”)
+CS329Z: Engineering AI Agents
+Image Credit: https://contrastive-lm.notion.site/
+
+=== SLIDE 159 ===
+Example: Tool Calling
+CS329Z: Engineering AI Agents
+Image Credit: Toolformer: Language Models Can
+Teach Themselves to Use Tools | arxiv 2302.04761
+
+=== SLIDE 160 ===
+Context Engineering
+CS329Z: Engineering AI Agents
+
+=== SLIDE 161 ===
+CS329Z: Engineering AI Agents Image Credit: https://www.anthropic.com/engineering/
+eﬀective-context-engineering-for-ai-agents
+
+=== SLIDE 162 ===
+What goes in the context of an agent?
+• System Prompt
+• Message History
+• Memories
+• Tool Call Results
+• Attached Files
+CS329Z: Engineering AI Agents
+
+=== SLIDE 163 ===
+Why not just put everything? Context Rot
+CS329Z: Engineering AI Agents
+Image Credit: OOLONG: Evaluating Long Context
+Reasoning and Aggregation Capabilities | arxiv 2511.02817
+
+=== SLIDE 164 ===
+Why not just put everything? Context Rot
+CS329Z: Engineering AI Agents
+Image Credit: OOLONG: Evaluating Long Context
+Reasoning and Aggregation Capabilities | arxiv 2511.02817
+
+=== SLIDE 165 ===
+There is no one way to build the context,
+this will be something you experiment with
+in HW1.
+Instead we will provide some practical tips
+and considerations.
+CS329Z: Engineering AI Agents
+Image Credit: OOLONG: Evaluating Long Context
+Reasoning and Aggregation Capabilities | arxiv 2511.02817
+
+=== SLIDE 166 ===
+Avoid bloat
+Sometimes a few tools are all you need. Pi has just read, write, edit, and bash.
+CS329Z: Engineering AI Agents
+Image Credit: https://arena.ai/blog/coding-agents-harness-tax
+
+=== SLIDE 167 ===
+Avoid bloat
+Use retrieval to recover the most relevant memories or files
+More on this in the next lecture!
+CS329Z: Engineering AI Agents
+Image Credit: https://developer.nvidia.com/blog/build-a-rag-
+agent-with-nvidia-nemotron/
+
+=== SLIDE 168 ===
+Add sequentially
+Avoid invalidating the KV Cache
+KT V
+… +
+… … … …
+… … … …
+… + … + … +
+The
+CS329Z: Engineering AI Agents
+class about
+was
+
+=== SLIDE 169 ===
+Add sequentially
+Avoid invalidating the KV Cache
+Invalidated
+KT V KV Cache
+All of these position embeddings just changed.
+…
+… +
+…
+… +
+… … …
+… … …
+… + … +
+Actually
+CS329Z: Engineering AI Agents
+The
+class
+was
+
+=== SLIDE 170 ===
+Evaluate context choices empirically
+You can setup benchmarks/evals and test your changes
+CS329Z: Engineering AI Agents
+Image Credit: Toolformer: Language Models Can Teach
+Themselves to Use Tools | arxiv 2302.04761
+
+=== SLIDE 171 ===
+Compaction
+• By the time you reach compaction the context has grown extremely long.
+• The new decision is what to keep in the new context.
+• Keep too much and you will have to compact again soon.
+• Drop too much and you can lose critical context needed to complete the task.
+CS329Z: Engineering AI Agents
+Image Credit: https://www.threads.com/@therundownai
+
+=== SLIDE 172 ===
+Diﬀerent Philosophy:
+Recursive LMs
+(RLMs)
+CS329Z: Engineering AI Agents Image Credit: Recursive Language Models | arxiv 2512.24601
+
+=== SLIDE 173 ===
+Recursive LMs (RLMs)
+CS329Z: Engineering AI Agents Image Credit: https://alexzhang13.github.io/blog/2025/rlm/
+
+=== SLIDE 174 ===
+Summary
+Language Models? Architecture Training Inference LLMs for Agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 175 ===
+Summary
+• What are Language Models?
+• Language Model Architecture (Transformers, Linear Attention)
+• Language Model Training (Pretraining, Midtraining, Posttraining, Agent
+Training)
+• Language Model Inference (Prefill/Decode, Inference Time Scaling)
+• LLMs for Agents (Structured I/O, Context Engineering)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 176 ===
+See you on Wednesday for RAG!
+CS329Z: Engineering AI Agents

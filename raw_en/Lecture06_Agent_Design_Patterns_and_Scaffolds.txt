@@ -1,0 +1,643 @@
+# Lecture06_Agent_Design_Patterns_and_Scaffolds
+Total Pages: 86
+
+=== SLIDE 1 ===
+CS329Z: Engineering AI Agents
+Agent Design Pa,erns and Scaﬀolds
+Diyi Yang, Michael Ryan, John Yang
+
+=== SLIDE 2 ===
+Announcements
+• Google credit submissions are due ASAP. yet! Details on Ed.
+Do this today if you haven’t
+• Please be careful about ICLR submission format. We will be mostly
+lenient about this proposal, but will enforce for midpoint/final reports.
+• Homework 1 is due Friday October 30th.
+• Midpoint demo due November 4th, report due November 6th.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 3 ===
+CS329Z: Engineering AI Agents Image Credit: h4ps://refactoring.guru/design-pa4erns/singleton
+
+=== SLIDE 4 ===
+“Pa4erns are half-baked—meaning you
+always have to finish them yourself and
+adapt them to your own environment.”
+Mar4n Fowler — author of “Pa=erns of Enterprise Applica4on Architecture”
+CS329Z: Engineering AI Agents
+
+=== SLIDE 5 ===
+When building an agent system you
+must make many design decisions.
+Today we’ll introduce design pa=erns.
+In pracNce you will customize your
+solu4ons.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 6 ===
+Learning Objec4ves
+• Define common design paTerns for workflows and agents.
+• Compare and Contrast diﬀerent design paTerns for context
+management for agents.
+• Analyze the design decisions present in a producXon agent harness
+(e.g. Pi)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 7 ===
+Lecture Overview
+• Review: Workflows vs Agents (5 minutes)
+• Workflow Design PaTerns (15 minutes)
+• Agent Design PaTerns: Reasoning/AcXng (20 minutes)
+• Agent Design PaTerns: Context (20 minutes)
+• Case Study: Pi (10 minutes)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 8 ===
+Review: Workflows and Agents
+Workflows vs Agents Workflow Designs Reasoning Designs Context Designs Case Study
+CS329Z: Engineering AI Agents
+
+=== SLIDE 9 ===
+Where does the control flow lie?
+Small part of
+a larger
+system
+Logic and
+OrchestraNon
+Lies in the
+Program
+Model Workflow or
+Ex)
+GPT-6 Sol
+Compound AI System
+Claude Fable 5.1
+Ex)
+Email Categorizer
+News feed summarizer
+CS329Z: Engineering AI Agents
+Control flow
+is role of the
+AI Model
+Agent
+Ex)
+Customer Service
+Agent
+Coding Agent
+
+=== SLIDE 10 ===
+Where does the control flow lie?
+• Workflows are more predictable than
+agents because the control flow lies
+in the program logic.
+• Agents are more adaptable/flexible
+than workflows because the control
+flow lies in the LLMs decisions.
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.langchain.com/blog/how-to-
+think-about-agent-frameworks
+
+=== SLIDE 11 ===
+Workflows vs Agents (Example)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 12 ===
+Workflows vs Agents
+Workflows Agents
+Control Flow Code LLM
+Adapta4on Fixed (programmed) branches,
+routes, and loops
+Chooses next step based on
+observaNons
+Best Fit Tasks with a clear, repeatable
+structure
+Tasks requiring exploraNon and
+flexible decisions
+Example Classify support Ncket -> retrieve
+policy -> drab automaNc reply
+Resolve support Ncket using tools
+to invesNgate/solve the problem.
+Real systems oben combine workflows and agents.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 13 ===
+Workflow Design Pa4erns
+Workflows vs Agents Workflow Designs Reasoning Designs Context Designs Case Study
+CS329Z: Engineering AI Agents
+
+=== SLIDE 14 ===
+Anthropic Workflow Taxonomy
+h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+CS329Z: Engineering AI Agents
+
+=== SLIDE 15 ===
+Workflow Design Pa=erns
+• Prompt Chaining: Decomposing the problem into smaller steps.
+• Rou4ng: Route the task to appropriate LLM.
+• Paralleliza4on: Divide the work amongst mulNple threads.
+• Orchestrator-Workers: IdenNfy subtasks and dispatch workers to complete them.
+• Evaluator-Op4mizer: Generate an output, criNque or respond, and iterate on the
+output.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 16 ===
+Prompt Chaining
+• Decompose a larger task into a series of smaller steps
+• Trades oﬀ latency for accuracy
+• Useful when a task is complicated and can benefit from decomposiNon
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 17 ===
+Rou4ng
+• Classify an input and route it to the appropriate LLM (could vary on
+model or prompt to handle diﬀerent cases)
+• Helps when a complex task has several categories that could help to
+process diﬀerently
+• Can also be used to save money/Nme (weaker model for easier cases)
+CS329Z: Engineering AI Agents Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 18 ===
+Paralleliza4on
+• Sec4oning: Spligng up parallel independent work (e.g. flagging a query
+as safe/unsafe while simultaneously processing that query)
+• Vo4ng: Inference-Nme scaling where you process the same input several
+Nmes and the aggregator makes the final conclusion
+• Enables focusing each call on an individual aspect
+CS329Z: Engineering AI Agents Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 19 ===
+Orchestrator-Workers
+• One LLM dynamically breaks down tasks and delegates to worker LLMs
+• Useful when it is diﬃcult to anNcipate the nature and number of
+subtasks needed
+• Similar to parallelizaNon but in this case the subtasks are dynamically
+created.
+CS329Z: Engineering AI Agents Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 20 ===
+Evaluator-Op4mizer
+• One LLM generates the response and another provides evaluaNon and
+feedback in a loop.
+• Two necessary condiNons: (1) Clear arNculable feedback and (2) an LLM
+is capable of providing that feedback.
+• Also important that the generator can improve based on the feedback.
+CS329Z: Engineering AI Agents Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 21 ===
+ComposiNon of Workflow Pa4erns
+Real systems are composiNons of these basic pa4erns.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 22 ===
+Example: STORM
+CS329Z: Engineering AI Agents Image Credit: h4ps://github.com/stanford-oval/storm/tree/NAACL-2024-code-backup
+
+=== SLIDE 23 ===
+Example: STORM
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2402.14207
+
+=== SLIDE 24 ===
+Example: STORM
+Orchestrator-Workers*
+Approximately “Evaluator-OpNmizer”
+Prompt Chaining ParallelizaNon
+CS329Z: Engineering AI Agents *This is close to parallelizaNon in this instanceImage Credit: h4ps://arxiv.org/pdf/2402.14207
+
+=== SLIDE 25 ===
+Example: STORM
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2402.14207
+
+=== SLIDE 26 ===
+Archon: An Architecture Search Framework for
+Inference-Time Techniques
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2409.15254
+
+=== SLIDE 27 ===
+Archon
+output
+CS329Z: Engineering AI Agents Table Credit: h4ps://arxiv.org/pdf/2409.15254
+
+=== SLIDE 28 ===
+Archon
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2409.15254
+
+=== SLIDE 29 ===
+Archon
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2409.15254
+
+=== SLIDE 30 ===
+Recap
+• Workflows are simpler to reproduce and
+debug than agents
+• We covered five common workflow pa4erns:
+prompt chaining, rouNng, parallelizaNon,
+orchestrator-workers, and evaluator-
+opNmizer
+• In pracNce real workflows are oben larger
+composiNons of the individual components
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2409.15254
+
+=== SLIDE 31 ===
+Agent Design Pa4erns:
+Reasoning/AcNng
+Workflows vs Agents Workflow Designs Reasoning Designs Context Designs Case Study
+CS329Z: Engineering AI Agents
+
+=== SLIDE 32 ===
+Agents
+In addiNon to the tools themselves we
+need to design *how* the LLM reasons
+and interacts with the environment.
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 33 ===
+ReAct (2023)
+Key Insight: reason before taking acNons
+CS329Z: Engineering AI Agents
+
+=== SLIDE 34 ===
+ReAct: Reason + Act
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2210.03629
+
+=== SLIDE 35 ===
+ReAct: Finetuning for Agents
+InteresNngly, the original paper found that you need to fine-tune for best performance.
+Now fine-tuning models to act as agents is common pracNce during post-training.
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2210.03629
+
+=== SLIDE 36 ===
+ReAct: Importance of Reasoning
+• Useful to reason before taking
+acNons.
+• Including thoughts before acNons is
+sNll very common today.
+CS329Z: Engineering AI Agents Table Credit: h4ps://arxiv.org/pdf/2210.03629
+
+=== SLIDE 37 ===
+Reflexion (2023)
+Key Insight: self-reflecNon is useful
+CS329Z: Engineering AI Agents
+
+=== SLIDE 38 ===
+Reflexion: Algorithm
+Key Insight: Turn EvaluaNons/ReflecNons into “Memory” (context) for the actor LLM.CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2303.11366
+
+=== SLIDE 39 ===
+Reflexion: Example Trajectories
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2303.11366
+
+=== SLIDE 40 ===
+Reflexion
+Reflexion improves accuracy over trials CS329Z: Engineering AI Agents It’s the LLM reflecFon that helps, not
+just the past trajectoriesImage Credit: h4ps://arxiv.org/pdf/2303.11366
+
+=== SLIDE 41 ===
+Limita4ons of Self-Reflec4on
+CS329Z: Engineering AI Agents • When asking an LLM to evaluate it’s
+own responses it leads to decreased
+performance.
+• Reflexion gets around this by using
+external environment feedback.
+• This finding pre-dates reasoning
+models, which show impressive
+ability to self-correct during
+reasoning.
+• Today self-reflecXon is typically built
+into the LLM reasoning itself rather
+than explicitly enforced.
+Table Credit: h4ps://arxiv.org/pdf/2310.01798
+
+=== SLIDE 42 ===
+CRITIC (2024)
+Adding External Tools to the Verifier is useful! (Make an agenNc verifier)
+CS329Z: Engineering AI Agents Table Credit: h4ps://arxiv.org/pdf/2310.01798
+
+=== SLIDE 43 ===
+CodeAct (2024)
+Key Insight: code is the right form factor for acNons
+CS329Z: Engineering AI Agents
+
+=== SLIDE 44 ===
+Image Credit: h4ps://arxiv.org/pdf/2402.01030
+JSON Ac4ons
+InstrucFon:
+Determine the most
+cost-eﬀecXve country
+to purchase the
+smartphone model
+“CodeAct1”. The
+countries to consider
+are the USA, Japan,
+Germany, and India.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 45 ===
+Image Credit: h4ps://arxiv.org/pdf/2402.01030
+Code Ac4ons
+InstrucFon:
+Determine the most
+cost-eﬀecXve country
+to purchase the
+smartphone model
+“CodeAct 1”. The
+countries to consider
+are the USA, Japan,
+Germany, and India. Japan 904.0
+“CodeAct 1”, country)
+CS329Z: Engineering AI Agents
+
+=== SLIDE 46 ===
+CodeAct: More Accurate and More Eﬃcient
+Code as AcNon has a higher success rate and accomplishes tasks in fewer turns.
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://arxiv.org/pdf/2402.01030
+
+=== SLIDE 47 ===
+Planning then execuNng
+Key Insight: planning enables turning agent acNon execuNon back into workflows
+CS329Z: Engineering AI Agents
+
+=== SLIDE 48 ===
+ReWOO: Reasoning WithOut ObservaXon (2023)
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2305.18323
+
+=== SLIDE 49 ===
+ReWOO
+Planning, then execuNng enables higher accuracy with fewer tokens
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2305.18323
+
+=== SLIDE 50 ===
+LLMCompiler (2024)
+Diﬀerences from ReWOO:
+Parallel ExecuNon and Dynamic Replanning
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2312.04511
+
+=== SLIDE 51 ===
+LLMCompiler
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2312.04511
+
+=== SLIDE 52 ===
+LLMCompiler
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2312.04511
+
+=== SLIDE 53 ===
+Recap
+CS329Z: Engineering AI Agents
+
+=== SLIDE 54 ===
+Recap
+• ReAct: Reasoning before acNng is useful.
+• Reflexion: Self-reflecNon is incorporated into
+the reasoning today.
+• CodeAct: Code is a good form factor for
+acNons.
+• ReWOO/LLMCompiler: Compiling
+workflows is primarily done with parallel tool
+calls today. Planning is sNll important.
+• SomeNmes workflows are sNll used for
+“sub-agent” orchestraNon.
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2409.15254
+
+=== SLIDE 55 ===
+Agent Design Pa4erns:
+Context Management
+Workflows vs Agents Workflow Designs Reasoning Designs Context Designs Case Study
+CS329Z: Engineering AI Agents
+
+=== SLIDE 56 ===
+Agents: Context
+CS329Z: Engineering AI Agents
+Context
+Manager
+Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 57 ===
+Context Engineering
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.anthropic.com/engineering/
+eﬀecNve-context-engineering-for-ai-agents
+
+=== SLIDE 58 ===
+CS329Z: Engineering AI Agents Image Credit: h4ps://github.com/gkamradt/needle-in-a-haystack
+
+=== SLIDE 59 ===
+Context Engineering: Principles
+Focus the Context • Keep only what you need for the
+task at hand in the context
+window.
+• The enNre history does not need
+to be in the context.
+• Excessive informaNon is context-
+bloat.
+Preserve ConXnuity
+• Manipulate the context to
+preserve requirements, goals,
+constraints, progress, etc.
+• PracNcally this also means
+preserving the KV Cache
+CS329Z: Engineering AI Agents Image Credit: h4ps://github.com/gkamradt/needle-in-a-haystack
+
+=== SLIDE 60 ===
+Context Management Pa4erns
+CS329Z: Engineering AI Agents
+
+=== SLIDE 61 ===
+Context Pa=erns Overview
+• Persistent Event Log: Rebuild the context from the system events
+• Memory Oﬄoading: Store knowledge to memory to enable pruning
+• Compac4on: Summarizing prior context into a compressed descripNon
+• Observa4on Masking: Hiding/truncaNng old outputs from tool calls
+• Context Isola4on: Use subagents for specific tasks, only include in the
+context what you actually need for the task at hand.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 62 ===
+Persistent Event Log: OpenHands
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://arxiv.org/pdf/2407.16741v3
+
+=== SLIDE 63 ===
+Persistent Event Log: OpenHands
+• Everything gets preserved exactly as it happened even if the LLM input must
+be changed. The event log history can be immutable (append only).
+• For every call to the LLM the input is reconstructed from the event log.
+• An event log also enables hooks for external observers to monitor the system
+state.
+CS329Z: Engineering AI Agents Image Credit: h4ps://docs.openhands.dev/sdk/arch/events
+
+=== SLIDE 64 ===
+Memory Oﬄoading: MemGPT
+Storing things to memory or files frees up parts of the context to prune
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://arxiv.org/pdf/2310.08560
+
+=== SLIDE 65 ===
+Compac4on
+• Have the LLM summarize prior
+reasoning, acNon, observaNon
+instances.
+• Compress the history into fewer
+tokens.
+• Can be helpful for the
+compacNon itself to be agenNc.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 66 ===
+Observa4on Masking
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://arxiv.org/pdf/2508.21433v3
+
+=== SLIDE 67 ===
+Observa4on Masking
+• Instead of having an LLM
+compact the context into a
+summary you can take old
+observaNons and truncate them.
+• Especially useful for coding
+agents where the observaNons
+can be quite long.
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2508.21433v3
+
+=== SLIDE 68 ===
+Observa4on Masking
+CS329Z: Engineering AI Agents Image Credit: h4ps://arxiv.org/pdf/2508.21433v3
+
+=== SLIDE 69 ===
+Context Isola4on
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.langchain.com/blog/context-engineering-for-agents
+
+=== SLIDE 70 ===
+Context Isola4on: Progressive Disclosure
+You don’t need all tools
+and context in the iniNal
+prompt, you can disclose
+things later as needed
+(e.g. skill files)
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.anthropic.com/engineering/
+equipping-agents-for-the-real-world-with-agent-skills
+
+=== SLIDE 71 ===
+Context Management
+NOTE: These strategies are all compaXble. You can
+first oﬄoad knowledge to memory then compact the
+context. You can both use an event log to build the
+context and truncate the observaXons. Real systems
+are combinaXons of many or all of these strategies.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 72 ===
+Recap
+CS329Z: Engineering AI Agents
+
+=== SLIDE 73 ===
+Context Management Taxonomy
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.langchain.com/blog/context-engineering-for-agents
+
+=== SLIDE 74 ===
+Context Management Taxonomy
+This Wednesday Next Monday
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://www.langchain.com/blog/context-engineering-for-agents
+
+=== SLIDE 75 ===
+Recap
+• Event Logs, Memory, CompacNon,
+ObservaNon Masking, and Context IsolaNon
+make up a few key design pa4erns for
+context management.
+• Real systems combine these pa4erns
+together to manage the context.
+• Context engineering is driven by two core
+principles: keep the context focused and
+preserve con4nuity.
+CS329Z: Engineering AI Agents Image Credit: h4ps://www.anthropic.com/engineering/building-eﬀecNve-agents
+
+=== SLIDE 76 ===
+Case Study: Pi
+Workflows vs Agents Workflow Designs Reasoning Designs Context Designs Case Study
+CS329Z: Engineering AI Agents
+
+=== SLIDE 77 ===
+Pi Minimalist Agent Harness
+CS329Z: Engineering AI Agents
+
+=== SLIDE 78 ===
+Pi Design Philosophy
+“Pi is a minimal agent harness. Adapt Pi to your workflows, not the other way around.”
+Pi is an extremely basic harness and people build tons of extensions on top to add all
+the features of other mainstream harnesses.
+Things Pi is lacking:
+• No Sub-Agents
+• No Permission Checks
+• No Plan Mode
+• No agent to-do lists
+• No bash in the background
+CS329Z: Engineering AI Agents
+
+=== SLIDE 79 ===
+Pi Tools
+• Only read, bash, edit,
+and write are enabled
+by default.
+• Minimal tool bloat.
+• All other tools are
+subsets of bash.
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://pi.dev/docs/latest/cli#tools
+
+=== SLIDE 80 ===
+Pi Agent Loop
+Pi has a ReAct style loop of reasoning before acNng on JSON tool calls.
+Context is built as a tree, and you can return to a prior branch to conNnue a
+diﬀerent thread of the conversaNon.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 81 ===
+Pi Context Management
+1. Event Log to LLM Input Conversion
+2. Progressive Disclosure through Skill Files
+3. CompacXon
+CS329Z: Engineering AI Agents
+Image Credit: h4ps://pi.dev/docs/latest/compacNon
+
+=== SLIDE 82 ===
+Pi Safety
+Pi runs at the same permissions as the process, and
+has no popups to ask for permission, so consider it
+always on auto-mode with no protecXons.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 83 ===
+Recap
+• Pi is designed to be a minimalist harness.
+• The community has built several extensions.
+• The default tools are bash, read, write, and
+edit.
+• Pi is a ReAct style agent.
+• Context is managed through event logs,
+progressive disclosure, and compacNon.
+• Pi has no safeguards built in.
+CS329Z: Engineering AI Agents
+
+=== SLIDE 84 ===
+Summary
+Workflows vs Agents Workflow Designs Reasoning Designs Context Designs Case Study
+CS329Z: Engineering AI Agents
+
+=== SLIDE 85 ===
+Summary
+• Review: Workflows vs Agents
+• Workflow Design PaTerns
+• Agent Design PaTerns: Reasoning/AcXng
+• Agent Design PaTerns: Context
+• Case Study: Pi
+CS329Z: Engineering AI Agents
+
+=== SLIDE 86 ===
+Remember to come to class Wednesday
+where we will talk about Memory!
+CS329Z: Engineering AI Agents
